@@ -233,7 +233,7 @@ const EditGroup = ({ title }) => {
                     return (
                       <div className="col-2 p-1" key={index}>
                         <img
-                          src={member.image || "/assets/media/avatar.webp"}
+                          src={member?.user.image || "/assets/media/avatar.webp"}
                           onClick={() => {
                             setmemberDetailModal(true);
                             setselectedMember(member);
@@ -260,13 +260,13 @@ const EditGroup = ({ title }) => {
         <div className="card border-0">
           <div className="d-flex align-items-center gap-3">
             <div className="img-wrap w-150px border-radius-10 overflow-hidden">
-              <img src={selectedMember.image || "/assets/media/avatar.webp"} alt="avatar" className="img-fluid w-100 h-100 object-fit-cover" />
+              <img src={selectedMember?.user.image || "/assets/media/avatar.webp"} alt="avatar" className="img-fluid w-100 h-100 object-fit-cover" />
             </div>
             <div className="wrap w-100">
-              <h4 className="fw-bold">{selectedMember?.name}</h4>
-              <p className="fs-12 mb-1">Email: {selectedMember?.email}</p>
-              <p className="fs-12 m-0">Phone: {selectedMember?.phone}</p>
-              <div className="text-end">{selectedMember?.is_admin ? <button className="btn btn-c-primary btn-sm">Remove Admin</button> : <button className="btn btn-c-accent2 btn-sm">Make Admin</button>}</div>
+              <h4 className="fw-bold">{selectedMember?.user?.name}</h4>
+              <p className="fs-12 mb-1">Email: {selectedMember?.user?.email}</p>
+              <p className="fs-12 m-0">Phone: {selectedMember?.user?.phone}</p>
+              <div className="text-end">{selectedMember?.user?.is_admin ? <button className="btn btn-c-primary btn-sm">Remove Admin</button> : <button className="btn btn-c-accent2 btn-sm">Make Admin</button>}</div>
             </div>
           </div>
         </div>

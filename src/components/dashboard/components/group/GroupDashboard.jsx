@@ -23,6 +23,7 @@ const GroupDashboard = ({ title }) => {
   const [selectedMember, setselectedMember] = useState("");
   const [addMemberToGroupModal, setaddMemberToGroupModal] = useState(false);
   const [joinGroupModal, setjoinGroupModal] = useState(false);
+  const [showMembersInModal, setshowMembersInModal] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -96,6 +97,7 @@ const GroupDashboard = ({ title }) => {
                   className="btn btn-c-accent btn-sm"
                   onClick={() => {
                     setselectedGroup("");
+                    setshowMembersInModal(true);
                     setaddMembersToGroupModal(true);
                   }}
                 >
@@ -187,6 +189,7 @@ const GroupDashboard = ({ title }) => {
                             <button
                               className="btn bg-success aspect-ratio-1 text-white btn-sm w-30px"
                               onClick={() => {
+                                setshowMembersInModal(false);
                                 setaddMembersToGroupModal(true);
                                 setselectedGroup(grp);
                               }}
@@ -337,7 +340,7 @@ const GroupDashboard = ({ title }) => {
             );
           })}
       </div>
-      {addMembersToGroupModal && <AddMembersToGroup open={addMembersToGroupModal} setopen={setaddMembersToGroupModal} auth={auth} group={selectedGroup} />}
+      {addMembersToGroupModal && <AddMembersToGroup open={addMembersToGroupModal} setopen={setaddMembersToGroupModal} auth={auth} group={selectedGroup} showMembers={showMembersInModal} />}
       {addMemberToGroupModal && <AddMemberToGroup open={addMemberToGroupModal} setopen={setaddMemberToGroupModal} auth={auth} member={selectedMember} />}
       <Modal
         center

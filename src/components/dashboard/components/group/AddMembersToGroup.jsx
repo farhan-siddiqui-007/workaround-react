@@ -11,7 +11,7 @@ import { getGroupMembers, toastify } from "../../../../assets/js/custom";
 import Loader from "../../../Loader";
 import Pop_AddMember from "../members/Pop_AddMember";
 
-const AddMembersToGroup = ({ auth, open, setopen, group }) => {
+const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
   const [members, setMembers] = useState([]);
   const [groups, setgroups] = useState([]);
   const [loader, setloader] = useState(true);
@@ -50,41 +50,11 @@ const AddMembersToGroup = ({ auth, open, setopen, group }) => {
       //   }));
       setMembers(membersData);
       setfilteredData(membersData);
-      console.log(membersData, "fd");
     } catch (error) {
       console.error("Error fetching members", error);
     }
     // setloader(false);
   };
-
-  // const getMembers = async () => {
-  //   let url = `${api_url}/groups/${group.id}/members`;
-  //   try {
-  //     const response = await axios.get(
-  //       url,
-  //       {
-  //         headers: {
-  //           "Content-Type": "application/x-www-form-urlencoded",
-  //           Authorization: `Bearer ${auth.token}`,
-  //         },
-  //       }
-  //     );
-  //     const result = response.data
-  //     let membersData = response.data?.data;
-  //     let updateDataWithRole = membersData
-  //       ?.filter((i) => i.is_admin == 0)
-  //       .map((item) => ({
-  //         ...item,
-  //         role: membersData.is_admin ? 1 : 0,
-  //       }));
-  //     setMembers(result.data);
-
-  //     setfilteredData(result.data);
-  //   } catch (error) {
-  //     console.error("Error fetching members", error);
-  //   }
-  //   // setloader(false);
-  // };
 
   const getGroups = async () => {
     let url = api_url + "/groups";
@@ -117,6 +87,7 @@ const AddMembersToGroup = ({ auth, open, setopen, group }) => {
     }
     getMembers();
     getGroups();
+    console.log(showMembers);
   }, []);
 
   const fetchGroupMembers = async (id) => {
@@ -124,8 +95,6 @@ const AddMembersToGroup = ({ auth, open, setopen, group }) => {
     const response = await getGroupMembers(id, auth.token);
 
     if (response.success) {
-      console.log(response.data, "gm");
-
       setgroupMembers(response.data);
     }
     setloader(false);
@@ -259,7 +228,8 @@ const AddMembersToGroup = ({ auth, open, setopen, group }) => {
               onSelectedRowsChange={handleSelectedRows}
               clearSelectedRows={clearRows}
               columns={columns}
-              data={filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
+              data={showMembers ? filteredData.filter((member) => !groupMembers.some((gm) => gm.user_id == member.id)) : filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
+              // data={filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
               progressPending={loader}
               pagination
               highlightOnHover
