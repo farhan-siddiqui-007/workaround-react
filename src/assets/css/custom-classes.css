@@ -1,0 +1,679 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+:root {
+  --primary: rgba(226, 19, 139, 1);
+  --secondary: rgb(249, 176, 22);
+  --accent: #1bbbef;
+  --accent2: #4b31c9;
+  --gradient: linear-gradient(45deg, var(--accent), var(--accent2));
+  --gradient1: linear-gradient(45deg, var(--secondary), var(--primary));
+  --light: #e0ebf5;
+  --body: #030302;
+
+  /* --width:'50px';
+    --fs:'12px' */
+}
+.bg-c-gradient1 {
+  background: rgb(249, 176, 22);
+  background: linear-gradient(200deg, var(--secondary) 0%, var(--primary) 100%);
+}
+body {
+  font-family: "Poppins", sans-serif;
+}
+
+.font-poppins {
+  font-family: "Poppins", sans-serif;
+}
+
+.bg-grey-primary {
+  background-color: var(--grey-primary);
+}
+.stretch {
+  max-width: 1440px;
+}
+.bg-c-gradient {
+  background: var(--gradient) !important;
+}
+.bg-c-primary {
+  background-color: var(--primary) !important;
+}
+.bg-c-secondary {
+  background-color: var(--secondary) !important;
+}
+.bg-c-accent {
+  background-color: var(--accent) !important;
+}
+.bg-c-accent2 {
+  background-color: var(--accent2) !important;
+}
+.bg-c-light {
+  background-color: var(--light) !important;
+}
+.bg-c-body {
+  background-color: var(--body) !important;
+}
+.text-c-primary {
+  color: var(--primary) !important;
+}
+.text-c-secondary {
+  color: var(--secondary) !important;
+}
+.text-c-accent {
+  color: var(--accent) !important;
+}
+.text-c-light {
+  color: var(--light) !important;
+}
+.border-c-primary {
+  border-color: var(--primary) !important;
+}
+.border-c-secondary {
+  border-color: var(--secondary) !important;
+}
+.border-c-accent {
+  border-color: var(--accent) !important;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+a:hover {
+  text-decoration: none;
+  color: inherit;
+}
+.z-index-l {
+  z-index: 99999 !important;
+  position: relative;
+}
+
+.lh1 {
+  line-height: 1.1;
+}
+.border-bottom-3 {
+  border-bottom: 3px solid inherit;
+}
+.btn:focus {
+  box-shadow: unset;
+}
+.aspect-ratio-1 {
+  aspect-ratio: 1/1;
+}
+.object-fit-contain {
+  object-fit: contain;
+}
+.cursor-pointer {
+  cursor: pointer;
+}
+.border-2px {
+  border-width: 2px !important;
+}
+.w-20px {
+  width: 20px;
+}
+.w-30px {
+  width: 30px;
+}
+.w-50px {
+  width: 50px;
+}
+.w-75px {
+  width: 75px;
+}
+.w-100px {
+  width: 100px;
+}
+.w-150px {
+  width: 150px;
+}
+.w-200px {
+  width: 200px;
+}
+.w-250px {
+  width: 250px;
+}
+.w-300px {
+  width: 300px;
+}
+.w-fit {
+  width: fit-content;
+}
+.min-height-360 {
+  min-height: 360px;
+}
+.min-height-400 {
+  min-height: 400px;
+}
+.min-height-180 {
+  min-height: 180px;
+}
+.object-fit-cover {
+  object-fit: cover;
+}
+.invert {
+  filter: invert(1);
+}
+.max-width-500 {
+  max-width: 500px;
+}
+.border-radius-10 {
+  border-radius: 10px !important;
+}
+.border-radius-15 {
+  border-radius: 15px !important;
+}
+.border-radius-20 {
+  border-radius: 20px !important;
+}
+.border-radius-30 {
+  border-radius: 30px !important;
+}
+.border-radius-50 {
+  border-radius: 50px;
+}
+.height-620 {
+  height: 620px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.border-top-left {
+  border-top-left-radius: 15px;
+}
+.border-bottom-left {
+  border-bottom-left-radius: 15px;
+}
+.border-top-right {
+  border-top-right-radius: 15px;
+}
+.border-bottom-right {
+  border-bottom-right-radius: 15px;
+}
+.hidden {
+  visibility: hidden;
+}
+.place-content-center {
+  place-content: center;
+}
+
+.btn {
+  &.btn-c-primary {
+    background-color: var(--primary);
+    color: #fff !important;
+    transition: 0.3s;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--primary) !important;
+      border: 1px solid var(--primary);
+      transition: 0.3s;
+    }
+  }
+
+  &.btn-c-outline-primary {
+    color: var(--primary);
+    background-color: transparent;
+    border: 1px solid var(--primary);
+    transition: 0.3s;
+
+    &:hover {
+      background-color: var(--primary);
+      color: #fff !important;
+      border: 1px solid var(--primary);
+      transition: 0.3s;
+    }
+  }
+
+  &.btn-c-outline-secondary {
+    color: var(--secondary);
+    background-color: transparent;
+    border: 1px solid var(--secondary);
+    transition: 0.3s;
+
+    &:hover {
+      background-color: var(--secondary);
+      color: #fff !important;
+      border: 1px solid var(--secondary);
+      transition: 0.3s;
+    }
+  }
+
+  &.btn-c-secondary {
+    background-color: var(--secondary);
+    color: #fff !important;
+    transition: 0.3s;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--secondary) !important;
+      border: 1px solid var(--secondary);
+      transition: 0.3s;
+    }
+  }
+  &.btn-c-outline-body {
+    color: var(--body);
+    background-color: transparent;
+    border: 1px solid var(--body);
+    transition: 0.3s;
+
+    &:hover {
+      background-color: var(--body);
+      color: #fff !important;
+      border: 1px solid var(--body);
+      transition: 0.3s;
+    }
+  }
+
+  &.btn-c-body {
+    background-color: var(--body);
+    color: #fff !important;
+    transition: 0.3s;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--body) !important;
+      border: 1px solid var(--body);
+      transition: 0.3s;
+    }
+  }
+  &.btn-c-outline-accent {
+    color: var(--accent);
+    background-color: transparent;
+    border: 1px solid var(--accent);
+    transition: 0.3s;
+
+    &:hover {
+      background-color: var(--accent);
+      color: #000 !important;
+      border: 1px solid var(--accent);
+      transition: 0.3s;
+    }
+  }
+
+  &.btn-c-accent {
+    background-color: var(--accent);
+    color: #000 !important;
+    transition: 0.3s;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--accent) !important;
+      border: 1px solid var(--accent);
+      transition: 0.3s;
+    }
+  }
+  &.btn-c-outline-accent2 {
+    color: var(--accent2);
+    background-color: transparent;
+    border: 1px solid var(--accent2);
+    transition: 0.3s;
+
+    &:hover {
+      background-color: var(--accent2);
+      color: #fff !important;
+      border: 1px solid var(--accent2);
+      transition: 0.3s;
+    }
+  }
+
+  &.btn-c-accent2 {
+    background-color: var(--accent2);
+    color: #fff !important;
+    transition: 0.3s;
+
+    &:hover {
+      background-color: transparent;
+      color: var(--accent2) !important;
+      border: 1px solid var(--accent2);
+      transition: 0.3s;
+    }
+  }
+}
+
+.fs-8 {
+  font-size: 8px !important;
+}
+.fs-10 {
+  font-size: 10px !important;
+}
+.fs-12 {
+  font-size: 12px !important;
+}
+.fs-14 {
+  font-size: 14px !important;
+}
+.fs-16 {
+  font-size: 16px !important;
+}
+.fs-18 {
+  font-size: 18px !important;
+}
+.fs-20 {
+  font-size: 20px !important;
+}
+.fs-22 {
+  font-size: 22px !important;
+}
+.fs-24 {
+  font-size: 24px;
+}
+.fs-26 {
+  font-size: 26px;
+}
+.fs-28 {
+  font-size: 28px;
+}
+.fs-30 {
+  font-size: 30px;
+}
+.fs-32 {
+  font-size: 32px;
+}
+.fs-34 {
+  font-size: 34px;
+}
+.fs-36 {
+  font-size: 36px;
+}
+.fs-38 {
+  font-size: 38px;
+}
+.fs-40 {
+  font-size: 40px;
+}
+.fs-42 {
+  font-size: 42px;
+}
+.fs-44 {
+  font-size: 44px;
+}
+.fs-46 {
+  font-size: 46px;
+}
+.fs-48 {
+  font-size: 48px;
+}
+.fs-50 {
+  font-size: 50px;
+}
+.fs-52 {
+  font-size: 52px;
+}
+.fs-54 {
+  font-size: 54px;
+}
+.fs-72 {
+  font-size: 72px;
+}
+
+.gt:not(.gt-off) {
+  &::after {
+    content: "\f061";
+    font-family: "Font Awesome 6 Free";
+    font-weight: bold;
+    margin-left: 5px;
+    font-size: 12px;
+  }
+}
+.lt:not(.lt-off) {
+  &::after {
+    content: "\f060";
+    font-family: "Font Awesome 6 Free";
+    font-weight: bold;
+    margin-left: 5px;
+    font-size: 12px;
+  }
+}
+
+.button-gradient-border {
+  background-color: black; /* Black background */
+  border: 1px solid transparent; /* Transparent border for space */
+  /* border-image: linear-gradient(200deg, var(--secondary) 0%, var(--primary) 100%); */
+  border-image: linear-gradient(200deg, var(--primary) 0%, var(--secondary) 50%, var(--primary) 100%);
+  border-image-slice: 1; /* Makes the gradient fill the whole border */
+  color: white; /* White text color */
+  font-size: 16px; /* Adjust font size as needed */
+  cursor: pointer; /* Pointer cursor on hover */
+  transition: background 0.3s, color 0.3s;
+
+  &:hover {
+    background: linear-gradient(200deg, var(--primary) 0%, var(--secondary) 50%, var(--primary) 100%);
+    color: black; /* Inverse text color on hover */
+  }
+}
+
+.button-gradient1-border {
+  background-color: black; /* Black background */
+  border: 1px solid transparent; /* Transparent border for space */
+  border-image: linear-gradient(200deg, var(--accent) 0%, var(--accent2) 100%);
+  border-image-slice: 1; /* Makes the gradient fill the whole border */
+  color: white; /* White text color */
+  font-size: 16px; /* Adjust font size as needed */
+  cursor: pointer; /* Pointer cursor on hover */
+  transition: background 0.3s, color 0.3s;
+
+  &:hover {
+    background: linear-gradient(200deg, var(--accent) 0%, var(--accent2) 100%);
+    color: black; /* Inverse text color on hover */
+  }
+}
+
+.gradient-border {
+  /* border: 5px solid; */
+  border-image: linear-gradient(45deg, var(--primary), var(--secondary), var(--primary)) 1; /* Apply gradient */
+}
+
+/* HTML: <div class="loader"></div> */
+.loader-wrap {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #000000bd;
+  backdrop-filter: blur(3px);
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999999999999999999999999999999999999999;
+}
+
+/* HTML: <div class="loader"></div> */
+.loader {
+  height: 40px;
+  aspect-ratio: 0.866;
+  display: grid;
+  background: conic-gradient(from -121deg at right, #0000, var(--primary) 1deg 60deg, #0000 61deg);
+  animation: l11-0 2s infinite;
+  transform-origin: 33% 50%;
+}
+.loader:before,
+.loader:after {
+  content: "";
+  grid-area: 1/1;
+  background: conic-gradient(from -121deg at right, #0000, var(--secondary) 1deg 60deg, #0000 61deg);
+  animation: inherit;
+  animation-name: l11-1;
+}
+.loader:after {
+  --s: 30px;
+  background: conic-gradient(from -121deg at right, #0000, var(--accent) 1deg 60deg, #0000 61deg);
+}
+@keyframes l11-0 {
+  0% {
+    transform: translate(-30px) rotate(0) translate(0) rotate(0);
+  }
+  25% {
+    transform: translate(30px) rotate(0) translate(0) rotate(0);
+  }
+  50% {
+    transform: translate(30px) rotate(180deg) translate(0) rotate(0);
+  }
+  75% {
+    transform: translate(30px) rotate(180deg) translate(60px) rotate(0);
+  }
+  100% {
+    transform: translate(30px) rotate(180deg) translate(60px) rotate(180deg);
+  }
+}
+@keyframes l11-1 {
+  0%,
+  25%,
+  50%,
+  75%,
+  100% {
+    transform: translate(0);
+  }
+  12.5%,
+  62.5% {
+    transform: translate(var(--s, 15px));
+  }
+}
+.row {
+  margin: 0;
+}
+
+/* HTML: <div class="loader"></div> */
+.spinLoader {
+  width: 20px;
+  --b: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 1px;
+  background: conic-gradient(#0000 10%, #fff) content-box;
+  -webkit-mask: repeating-conic-gradient(#0000 0deg, #000 1deg 20deg, #0000 21deg 36deg), radial-gradient(farthest-side, #0000 calc(100% - var(--b) - 1px), #000 calc(100% - var(--b)));
+  -webkit-mask-composite: destination-in;
+  mask-composite: intersect;
+  animation: l4 1s infinite steps(10);
+}
+@keyframes l4 {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.overflow-y-scroll {
+  overflow-y: scroll;
+}
+
+/* Hide the checkbox */
+.addon-checkbox {
+  display: none;
+}
+
+/* Default style for label when checkbox is unchecked (bg-danger) */
+.addon-checkbox + label {
+  background: var(--gradient); /* Red (bg-danger) */
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+/* Style for label when checkbox is checked (bg-success) */
+.addon-checkbox:checked + label {
+  background: var(--gradient1); /* Green (bg-success) */
+  border: 1px solid var(--accent2);
+}
+
+/* Optional: Add hover effect */
+.addon-checkbox + label:hover {
+  opacity: 0.9;
+}
+
+.fade-in {
+  opacity: 1;
+  animation-name: fadeInOpacity;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+  animation-duration: 0.3s;
+}
+
+@keyframes fadeInOpacity {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.text-overflow-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.text-overflow-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.text-overflow-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+
+  & input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+
+    &:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    &:focus + .slider {
+      box-shadow: 0 0 1px var(--accent2);
+    }
+
+    &:checked + .slider:before {
+      -webkit-transform: translateX(26px);
+      -ms-transform: translateX(26px);
+      transform: translateX(26px);
+    }
+  }
+
+  & .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+
+    &.round {
+      border-radius: 34px;
+
+      &:before {
+        border-radius: 50%;
+      }
+    }
+
+    &:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      -webkit-transition: 0.4s;
+      transition: 0.4s;
+    }
+  }
+}
+
+.hover-scale:hover {
+  scale: 1.1;
+  transition: 0.3s;
+}

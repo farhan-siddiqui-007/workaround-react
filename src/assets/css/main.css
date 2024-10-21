@@ -1,0 +1,68 @@
+@import url("custom-classes.css");
+::-webkit-scrollbar {
+  width: 5px;
+  display: none;
+}
+.showScroll ::-webkit-scrollbar {
+  display: block;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  /* background: rgba(0, 0, 0, 0.342); */
+  border-radius: 20%;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--gradient1);
+  border-radius: 20%;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gradient);
+}
+
+.side-layout {
+  height: 100vh;
+  overflow: hidden;
+
+  & .logo-wrap {
+    width: 150px;
+    transition: 0.3s;
+    &.big {
+      width: 350px;
+      transition: 0.3s;
+    }
+    & img {
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
+.otp-wrap {
+  & div {
+    justify-content: space-between;
+  }
+  & input {
+    width: 20% !important;
+    border: 0;
+    border-bottom: 1px solid;
+    font-size: 2em;
+    user-select: none;
+  }
+}
+:focus-visible,
+:focus,
+:visited {
+  outline: 0;
+  box-shadow: unset !important;
+}
+
+.planFeatures {
+  max-height: 200px;
+  overflow-y: scroll;
+}
+.addonFeatures {
+  max-height: 270px;
+  overflow-y: scroll;
+}
