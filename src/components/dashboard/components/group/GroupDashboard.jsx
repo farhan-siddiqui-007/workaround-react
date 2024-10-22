@@ -186,7 +186,7 @@ const GroupDashboard = ({ title }) => {
                             Manage Group
                           </button>
                           <div className="d-flex justify-content-center gap-2 mt-3">
-                            <button
+                            {/* <button
                               className="btn bg-success aspect-ratio-1 text-white btn-sm w-30px"
                               onClick={() => {
                                 setshowMembersInModal(false);
@@ -195,7 +195,7 @@ const GroupDashboard = ({ title }) => {
                               }}
                             >
                               <i className="fa-solid fa-user-plus"></i>
-                            </button>
+                            </button> */}
                             <button
                               className="btn bg-danger aspect-ratio-1 text-white btn-sm w-30px"
                               onClick={() => {
@@ -214,7 +214,7 @@ const GroupDashboard = ({ title }) => {
                           }}
                         >
                           <div className="image-wrap w-75px aspect-ratio-1 overflow-hidden rounded-circle border border-c-primary mx-auto">
-                            <img src={grp.avatar || "assets/media/avatar.webp"} className="img-fluid w-100 h-100 object-fit-cover" alt="group" id="mainImage" />
+                            <img src={grp.avatar || "/assets/media/avatar.webp"} className="img-fluid w-100 h-100 object-fit-cover" alt="group" id="mainImage" />
                           </div>
                           <h6 className="my-2 text-overflow-2 fw-bold">{grp.name}</h6>
                           <p className="text-overflow-2 mb-4 fs-12">{grp.description}</p>
@@ -230,7 +230,7 @@ const GroupDashboard = ({ title }) => {
           </div>
         </div>
         <div className="col-md-6">
-          <div className="card p-3 border-radius-10 shadow bg-c-accent2 mb-2">
+          {/* <div className="card p-3 border-radius-10 shadow bg-c-accent2 mb-2">
             <div className="d-flex justify-content-between align-items-center">
               <p className="m-0 text-white">Do you have group code?</p>
               <button
@@ -242,7 +242,7 @@ const GroupDashboard = ({ title }) => {
                 Join Now
               </button>
             </div>
-          </div>
+          </div> */}
           <div className="wrap card shadow border-radius-10 p-3">
             <div className="d-flex justify-content-between align-items-center">
               <h5 className="m-0">Members</h5>

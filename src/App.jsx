@@ -12,6 +12,7 @@ import { organizationRoute } from "./routes/organization-route";
 import { authRoute } from "./routes/auth-route";
 import { groupRoute } from "./routes/group-route";
 import { memberRoutes } from "./routes/member-routes";
+import AddFirstGroup from "./components/dashboard/components/group/AddFirstGroup";
 
 const App = () => {
   const user = Cookies.get("user") ? JSON.parse(Cookies.get("user")) : "";
@@ -27,6 +28,14 @@ const App = () => {
       <Router basename="/">
         <Routes>
           {authRoute(Route)}
+          <Route
+            path="/add-group"
+            element={
+              // <ProtectedRoute>
+              <AddFirstGroup />
+              // </ProtectedRoute>
+            }
+          />
 
           <Route path="/" element={<Layout auth={auth} token={token} />}>
             <Route

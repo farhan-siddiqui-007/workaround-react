@@ -31,7 +31,6 @@ const RegisterOrganization = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    let checkSavedOtp = Cookies.get("otp");
     let checkVerification = Cookies.get("verified");
 
     // if (checkSavedOtp) {
@@ -136,12 +135,12 @@ const RegisterOrganization = () => {
           );
           if (response.data.success) {
             setotpShow(true);
-            let data = {
-              code: response.data.code,
-              email: e,
-              status: "verified",
-            };
-            Cookies.set("otp", JSON.stringify(data));
+            // let data = {
+            //   code: response.data.code,
+            //   email: e,
+            //   status: "verified",
+            // };
+            // Cookies.set("otp", JSON.stringify(data));
           }
         } catch (error) {
           if (error.response.data?.errors?.email[0]) {
@@ -155,11 +154,11 @@ const RegisterOrganization = () => {
     }
   };
 
-  useEffect(() => {
-    if (otp.length == 6) {
-      checkOtp();
-    }
-  }, [otp]);
+  // useEffect(() => {
+  //   if (otp.length == 6) {
+  //     checkOtp();
+  //   }
+  // }, [otp]);
 
   const checkOtp = async () => {
     setloader(true);
@@ -175,8 +174,6 @@ const RegisterOrganization = () => {
           },
         }
       );
-      console.log(response, 1);
-      console.log(response.data.success, 2);
 
       if (response.data.success) {
         setisVerified(true);
@@ -192,9 +189,8 @@ const RegisterOrganization = () => {
         // }, 3000);
       }
     } catch (error) {
-      console.log(error.response.data.errors.code[0]);
+      console.log(error.response.data?.errors?.code[0]);
       toastify("Invalid OTP", "bg-danger");
-      // seterrorText(error.response.data.errors.code[0]);
       setloader(false);
     }
   };
@@ -264,9 +260,7 @@ const RegisterOrganization = () => {
                     <input className="form-control" type="text" name="website" value={formik.values.website} onChange={formik.handleChange} onBlur={formik.handleBlur} />
                     <FieldError field={"website"} formik={formik} />
                   </div>
-                  {!otpShow && (
-                    <Submit_Button text={'Next'} classes={'btn btn-c-primary gt'} />
-                  )}
+                  {!otpShow && <Submit_Button text={"Next"} classes={"btn btn-c-primary gt"} />}
                 </div>
                 <div className="ps-0 col-md-6">
                   <h6 className="text-c-primary ps-0 col-md-10 text-capitalize">
@@ -283,17 +277,7 @@ const RegisterOrganization = () => {
                   <div className="mb-3">
                     <label>Email: (Primary)</label>
                     {!isVerified ? (
-                      <input
-                        className="form-control"
-                        type="email"
-                        name="person_email"
-                        value={formik.values.person_email}
-                        onChange={formik.handleChange}
-                        onBlur={(e) => {
-                          formik.handleBlur(e);
-                          // emailVerification(formik.values.person_email);
-                        }}
-                      />
+                      <input className="form-control" type="email" name="person_email" value={formik.values.person_email} onChange={formik.handleChange} />
                     ) : (
                       <p className="form-control d-flex justify-content-between align-items-center">
                         <span>{formik.values.person_email}</span>
@@ -345,7 +329,7 @@ const RegisterOrganization = () => {
                               >
                                 Verify Later
                               </button>
-                              <button className="gt btn btn-c-primary" onClick={checkOtp}>
+                              <button className="gt btn btn-c-primary" type="button" onClick={checkOtp}>
                                 Verify Now
                               </button>
                             </div>
@@ -364,13 +348,10 @@ const RegisterOrganization = () => {
                   )}
                 </div>
               </div>
-
-              
             </div>
           )}
         </form>
 
-       
         <ToastContainer />
       </SideLayout>
     </div>

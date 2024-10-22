@@ -54,12 +54,12 @@ const Login = () => {
           navigate("/");
         }
       } catch (error) {
-        if (error.code == "ERR_NETWORK") {
+        if (error?.code == "ERR_NETWORK") {
           toastify("Internet Connection Error", "bg-danger");
           setloader(false);
         }
 
-        if (error.response) {
+        if (error?.response) {
           if (error.response.data?.errors[0]?.includes("individual")) {
             seterrorMessage(error.response.data.errors);
           } else {

@@ -19,16 +19,20 @@ const EditGroup = ({ title }) => {
   const group = getState?.group || "";
   const [bannerPreview, setbannerPreview] = useState(group?.banner);
   const [dpPreview, setdpPreview] = useState(group?.avatar);
-  const [loader, setloader] = useState(false);
+  const [loader, setloader] = useState(true);
   const [updatedCode, setupdatedCode] = useState(localStorage.getItem("groupCode"));
   const [inviteModal, setinviteModal] = useState(false);
   const [codeModal, setcodeModal] = useState(false);
   const [groupMembers, setgroupMembers] = useState([]);
   const [memberDetailModal, setmemberDetailModal] = useState(false);
   const [selectedMember, setselectedMember] = useState("");
+  const [userGroup, setuserGroup] = useState('')
 
   useEffect(() => {
     setchildTitle(title);
+
+    setuserGroup(auth?.groups?.filter(i=>i.group_id == group.id)[0]);
+    
   }, [setchildTitle]);
 
   const handleImageChange = (type, event) => {
@@ -136,7 +140,107 @@ const EditGroup = ({ title }) => {
     return () => {
       window.removeEventListener("beforeunload", localStorage.removeItem("groupCode"));
     };
+
+    
   }, []);
+
+  const makeAdmin = async () => {
+    setloader(true);
+    let url = api_url + `/groups/members/make-admin`;
+
+    try {
+      const response = await axios.post(
+        url,
+        {
+          group_id: group.id,
+          user_id: selectedMember?.user?.id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        }
+      );
+      const res = response.data;
+      if (res.success) {
+        const updateMembersData = groupMembers.map((member) => {
+          if (member?.user_id == selectedMember?.user?.id) {
+            return {
+              ...member,
+              is_admin: 1,
+            };
+          }
+          return member;
+        });
+        setgroupMembers(updateMembersData);
+        setselectedMember({ ...selectedMember, is_admin: 1 });
+      }
+    } catch (error) {}
+    setloader(false);
+  };
+
+  const removeAdmin = async () => {
+    setloader(true);
+    let url = api_url + `/groups/members/remove-admin`;
+
+    try {
+      const response = await axios.post(
+        url,
+        {
+          group_id: group.id,
+          user_id: selectedMember?.user?.id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        }
+      );
+      const res = response.data;
+      if (res.success) {
+        const updateMembersData = groupMembers.map((member) => {
+          if (member?.user_id == selectedMember?.user?.id) {
+            return {
+              ...member,
+              is_admin: 0,
+            };
+          }
+          return member;
+        });
+        setgroupMembers(updateMembersData);
+        setselectedMember({ ...selectedMember, is_admin: 0 });
+      }
+    } catch (error) {}
+    setloader(false);
+  };
+
+  const removeMember = async () => {
+    setloader(true);
+    let url = api_url + `/groups/remove/members`;
+
+    try {
+      const response = await axios.post(
+        url,
+        {
+          group_id: group.id,
+          user_id: selectedMember?.user?.id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        }
+      );
+      const res = response.data;
+      if (res.success) {
+        window.location.reload();
+      }
+    } catch (error) {}
+    setloader(false);
+  };
 
   return (
     <div>
@@ -233,7 +337,7 @@ const EditGroup = ({ title }) => {
                     return (
                       <div className="col-2 p-1" key={index}>
                         <img
-                          src={member?.user.image || "/assets/media/avatar.webp"}
+                          src={member?.user?.image || "/assets/media/avatar.webp"}
                           onClick={() => {
                             setmemberDetailModal(true);
                             setselectedMember(member);
@@ -260,13 +364,26 @@ const EditGroup = ({ title }) => {
         <div className="card border-0">
           <div className="d-flex align-items-center gap-3">
             <div className="img-wrap w-150px border-radius-10 overflow-hidden">
-              <img src={selectedMember?.user.image || "/assets/media/avatar.webp"} alt="avatar" className="img-fluid w-100 h-100 object-fit-cover" />
+              <img src={selectedMember?.user?.image || "/assets/media/avatar.webp"} alt="avatar" className="img-fluid w-100 h-100 object-fit-cover" />
             </div>
             <div className="wrap w-100">
               <h4 className="fw-bold">{selectedMember?.user?.name}</h4>
               <p className="fs-12 mb-1">Email: {selectedMember?.user?.email}</p>
               <p className="fs-12 m-0">Phone: {selectedMember?.user?.phone}</p>
-              <div className="text-end">{selectedMember?.user?.is_admin ? <button className="btn btn-c-primary btn-sm">Remove Admin</button> : <button className="btn btn-c-accent2 btn-sm">Make Admin</button>}</div>
+              <div className="d-flex justify-content-end gap-1 mt-4">
+                {userGroup?.is_admin && auth.user?.is_admin || userGroup?.user_id != selectedMember?.user_id ? <button className={`btn btn-danger btn-sm fs-12`} disabled={loader && true} onClick={removeMember}>
+                  Remove Member
+                </button> : ''}
+                {selectedMember?.is_admin ? (
+                  <button className={`btn btn-c-primary btn-sm fs-12`} disabled={loader && true} onClick={removeAdmin}>
+                    Remove Admin
+                  </button>
+                ) : (
+                  <button className={`btn btn-c-accent2 btn-sm fs-12`} disabled={loader && true} onClick={makeAdmin}>
+                    Make Admin
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

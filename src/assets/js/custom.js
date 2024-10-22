@@ -146,6 +146,50 @@ export const deleteMember = (id, token) => {
   });
 };
 
+export const leaveGroup = (groupId, user_id, token) => {
+  Swal.fire({
+    title: "Are you sure you want to leave this group?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Leave",
+    confirmButtonColor: "#FF4040",
+    showLoaderOnConfirm: true,
+    preConfirm: async (login) => {
+      let url = api_url + "groups/leave/members";
+      try {
+        const response = await axios.post(
+          url,
+          {
+            group_id: groupId,
+            user_id: user_id,
+          },
+          {
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        return response.data.success;
+      } catch (error) {
+        Swal.showValidationMessage(`
+          Request failed: ${error.response?.data?.message}
+        `);
+      }
+    },
+    allowOutsideClick: () => !Swal.isLoading(),
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire({
+        title: `Deleted`,
+        icon: "success",
+      }).then(() => {
+        window.location.href = "/groups";
+      });
+    }
+  });
+};
+
 export const getGroupMembers = async (id, token) => {
   let url = api_url + `/groups/${id}/members`;
   let result;

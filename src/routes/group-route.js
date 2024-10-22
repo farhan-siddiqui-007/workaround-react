@@ -58,6 +58,7 @@ export const groupRoute = (Route) => {
           </ProtectedRoute>
         }
       />
+      
     </>
   );
 };

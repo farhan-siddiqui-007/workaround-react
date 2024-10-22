@@ -7,21 +7,48 @@ import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 // import 'sweetalert2/src/sweetalert2.scss'
 import $ from "jquery";
+import { api_url } from "../../Data";
+import axios from "axios";
 
 const Layout = () => {
   const user = Cookies.get("user") ? JSON.parse(Cookies.get("user")) : "";
   const organization = Cookies.get("organization") ? JSON.parse(Cookies.get("organization")) : "";
   const token = Cookies.get("token") ? Cookies.get("token") : "";
-  const auth = {
+  const [auth, setauth] = useState({
     user,
     organization,
     token,
+  });
+
+  const getGroupsByMemberId = async () => {
+    let url = api_url + `/members/group/get`;
+    try {
+      const response = await axios.post(
+        url,
+        {
+          user_id: user.id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const res = response.data;
+      if (res.success) {
+        setauth({ ...auth, groups: res.data });
+      }
+    } catch (error) {}
   };
+
   useEffect(() => {
     if (!organization?.plan_id) {
       window.location.href = "/plans";
     } else {
     }
+
+    getGroupsByMemberId();
   }, []);
   $(".customDD").on("click", function () {
     $(this).find("ul").slideToggle();

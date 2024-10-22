@@ -24,6 +24,9 @@ const Groups = ({ title }) => {
 
   useEffect(() => {
     getGroups();
+    console.log(auth.user);
+    console.log(auth.groups);
+    
   }, []);
 
   const getGroups = async () => {
@@ -59,7 +62,8 @@ const Groups = ({ title }) => {
       {loader && <Loader />}
       <div className="row">
         {groups &&
-          (auth?.user?.is_admin ? groups : groups.filter((i) => i.status == 1)).map((grp, index) => {
+          (auth?.user?.is_admin ? groups : auth?.groups).map((grp, index) => {
+            grp = auth?.user?.is_admin == 0 ? grp.group : grp
             return (
               <div key={index} className="col-md-3 mb-3">
                 <div className="card shadow text-center h-100 position-relative groupCard overflow-hidden border-radius-10 cursor-pointer">
@@ -78,46 +82,7 @@ const Groups = ({ title }) => {
                     <p className="position-absolute bottom-0 w-100 text-center m-0 bg-c-gradient start-50 translate-middle-x text-white fs-12 py-2">
                       <b>{grp?.member_count || 0}</b> Members
                     </p>
-                  </div>
-                  <div className="position-absolute action end-0 top-0 mt-2 me-3 animate__animated animate__fadeIn">
-                    <ul className="list-unstyled">
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigate("/group/edit", { state: { group: grp } });
-                          }}
-                          className="btn text-start p-0 text-success rounded-0 w-100 fs-16"
-                          data-bs-toggle="tooltip"
-                          title="Edit"
-                        >
-                          <i className="fa-solid fa-pen-to-square"></i>
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            deleteGroup(grp.id, auth?.token);
-                          }}
-                          className="btn text-start text-danger p-0 rounded-0 w-100 fs-16"
-                          data-bs-toggle="tooltip"
-                          title="Delete"
-                        >
-                          <i className="fa-solid fa-trash"></i>
-                        </button>
-                      </li>
-                    </ul>
-                  </div>
-                  <button
-                    className="btn position-absolute start-0 top-0 mt-4"
-                    onClick={() => {
-                      setopenModal(true);
-                      setselectedGroup(grp);
-                    }}
-                  >
-                    <i className="fa-solid fa-gear"></i>
-                  </button>
+                  </div>                                  
                 </div>
               </div>
             );

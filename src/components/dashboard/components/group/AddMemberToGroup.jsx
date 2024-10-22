@@ -36,6 +36,7 @@ const AddMemberToGroup = ({ auth, open, setopen, member }) => {
       );
       if (response.data.success) {
         setgroups(response.data.data);
+        
         // toastify("Group created successfully", "bg-success");
       }
     } catch (error) {
@@ -46,6 +47,8 @@ const AddMemberToGroup = ({ auth, open, setopen, member }) => {
 
   useEffect(() => {
     getGroups();
+    console.log(member,'member');
+    
   }, []);
 
   const addToGroup = async () => {

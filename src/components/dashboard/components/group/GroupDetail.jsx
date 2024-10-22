@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import DynamicStyles from "../../../partials/DynamicStyles";
 import Swal from "sweetalert2";
-import { deleteGroup } from "../../../../assets/js/custom";
+import { deleteGroup, leaveGroup } from "../../../../assets/js/custom";
 
 const GroupDetail = ({ title }) => {
   const { setchildTitle, auth } = useOutletContext();
@@ -43,35 +43,28 @@ const GroupDetail = ({ title }) => {
               </div>
             </div>
           </div>
-          <div className="position-absolute end-0 top-0 mt-2 me-3 animate__animated animate__zoomIn">
-            <ul className="list-unstyled ">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigate("/group/edit", { state: { group } });
-                  }}
-                  className="btn text-start p-0 text-success rounded-0 w-100 fs-16"
-                  data-bs-toggle="tooltip"
-                  title="Edit"
-                >
-                  <i className="fa-solid fa-pen-to-square"></i>
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    deleteGroup(group.id, auth?.token);
-                  }}
-                  className="btn text-start text-danger p-0 rounded-0 w-100 fs-16"
-                  data-bs-toggle="tooltip"
-                  title="Delete"
-                >
-                  <i className="fa-solid fa-trash"></i>
-                </button>
-              </li>
-            </ul>
+          <div className="position-absolute end-0 top-0 mt-2 me-2 animate__animated animate__zoomIn">
+            {auth.user?.is_admin ? (
+              <button
+                className="btn btn-light btn-sm fs-12"
+                type="button"
+                onClick={() => {
+                  navigate("/group/edit", { state: { group } });
+                }}
+              >
+                Manage Group
+              </button>
+            ) : (
+              <button
+                className="btn btn-light btn-sm fs-12"
+                type="button"
+                onClick={() => {
+                  leaveGroup(group.id, auth.user?.id, auth.token);
+                }}
+              >
+                Leave Group
+              </button>
+            )}
           </div>
         </div>
       </div>

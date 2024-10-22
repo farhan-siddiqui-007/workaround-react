@@ -97,7 +97,7 @@ const Sidebar = () => {
               <NavLink to="/group/dashboard">Dashboard</NavLink>
             </li>
             <li className="fs-12">
-              <NavLink to="/groups">Manage Groups</NavLink>
+              <NavLink to="/groups">Groups</NavLink>
             </li>
           </ul>
         </li>

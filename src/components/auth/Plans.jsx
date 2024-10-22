@@ -134,7 +134,7 @@ const Plans = ({ auth, token, register }) => {
           toastify("You have successfully purchased the plan.", "bg-success");
           Cookies.set("organization", JSON.stringify(result.organization));
           setTimeout(() => {
-            navigate("/dashboard");
+            navigate("/add-group");
           }, 2000);
         }
 
@@ -314,7 +314,7 @@ const Plans = ({ auth, token, register }) => {
                             </ul> */}
                         <ul className="list-unstyled row addonFeatures pe-1">
                           {plans
-                            // .filter((item) => item.plan_type == "Add-On" || (item.plan_type == "Add On" && item.status == "active"))
+                            .filter((item) => item.plan_type == "Add-On" || (item.plan_type == "Add On" && item.status == "active"))
                             .map((addon, index) => {
                               return (
                                 <li

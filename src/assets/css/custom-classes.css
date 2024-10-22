@@ -677,3 +677,38 @@ a:hover {
   scale: 1.1;
   transition: 0.3s;
 }
+
+.uploadImage {
+  position: relative;
+
+  &::before {
+    content: "\f0ee";
+    font-weight: bold;
+    font-family: "Font Awesome 6 Free";
+    font-size: 40px;
+    /* width: 40px;
+    height: 40px; */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--primary);
+    opacity: 0.8;
+  }
+  &::after {
+    content: attr(uploadtext);
+    width: fit-content;
+    white-space: nowrap;
+    padding: 0 10px;
+    border-radius: 5px 5px 0 0;
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    text-align: center;
+    color: white;
+    background-color: var(--primary);
+    opacity: 0.8;
+  }
+}
