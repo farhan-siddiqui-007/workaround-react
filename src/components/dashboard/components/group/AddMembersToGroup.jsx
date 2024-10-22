@@ -87,7 +87,6 @@ const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
     }
     getMembers();
     getGroups();
-    console.log(showMembers);
   }, []);
 
   const fetchGroupMembers = async (id) => {
