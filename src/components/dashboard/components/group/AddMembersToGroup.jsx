@@ -154,12 +154,21 @@ const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
   const addToGroup = async () => {
     setloader(true);
     const member_ids = selectedData.map((i) => i.id);
+    const memberArray = selectedData.map((i) => {
+      return {
+        id: i?.id,
+        is_admin: i?.role || 0,
+      };
+    });
+    // console.log(memberArray);
+    // return;
+
     const groupId = group ? group?.id : selectedGroup?.value;
     let url = api_url + `/groups/${groupId}/members/add`;
     try {
       const response = await axios.post(
         url,
-        { group_id: groupId, members: member_ids },
+        { group_id: groupId, members: memberArray },
         {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
