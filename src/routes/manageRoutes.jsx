@@ -42,7 +42,7 @@ const getAllGroups = async (id) => {
   } catch (error) {}
 };
 
-var aaa = 0;
+// var aaa = 0;
 export const ProtectedRoute = ({ children }) => {
   const [loader, setloader] = useState(false);
   const [groupRedirect, setgroupRedirect] = useState(false);
@@ -50,7 +50,7 @@ export const ProtectedRoute = ({ children }) => {
     const fetchGroup = async () => {
       setloader(true);
       const res = await getAllGroups(organization?.id);
-      if (res?.length == 0) {
+      if (organization?.plan_id && res?.length == 0) {
         setgroupRedirect(true);
       }
       setloader(false);
