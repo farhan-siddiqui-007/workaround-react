@@ -29,6 +29,20 @@ export const registerForm = Yup.object({
     .required("Please confirm your password"),
 });
 
+export const updateOrg = Yup.object({
+  organizationName: Yup.string().required("Organization Name is required"),
+  address: Yup.string().required("Address is required"),
+  city: Yup.string().required("city is required"),
+  country: Yup.string().required("country is required"),
+  state: Yup.string().required("state is required"),
+  zip: Yup.string()
+    .matches(/^\d{5}(-\d{4})?$/, "Invalid postal code")
+    .required("zip is required"),
+  email: Yup.string().email("Invalid email address").required("Email is required"),
+  phoneNumber: phoneVal,
+  website: Yup.string().url("Invalid website URL").notRequired(), // Optional field
+});
+
 export const registerIndividualForm = Yup.object({
   firstName: Yup.string().required("First Name is required"),
   lastName: Yup.string().required("Last Name is required"),

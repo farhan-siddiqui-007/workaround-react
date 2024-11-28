@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { api_url } from "../../../../Data";
 import axios from "axios";
 import DataTable from "react-data-table-component";
-import { deleteMember } from "../../../../assets/js/custom";
 import Loader from "../../../Loader";
 import AddMemberToGroup from "../group/AddMemberToGroup";
+import { boolean } from "yup";
 
-const MembersApproval = ({ title }) => {
+const MembersApproval = ({ title, group_id }) => {
   const { setchildTitle, auth } = useOutletContext();
   const [loader, setloader] = useState(true);
   const [data, setData] = useState([]);
@@ -15,13 +15,16 @@ const MembersApproval = ({ title }) => {
   const [search, setSearch] = useState("");
   const [addMemberToGroupModal, setaddMemberToGroupModal] = useState(false);
   const [selectedMember, setselectedMember] = useState("");
+  const [selectedData, setselectedData] = useState([]);
+  const [clearRows, setclearRows] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
     setchildTitle(title);
   }, [setchildTitle]);
 
-  const getMembers = async () => {
-    let url = `${api_url}/members`;
+  const getAllMembers = async () => {
+    // let url = `${api_url}/groups/10/members`;
+    let url = `${api_url}/groups/organization/members`;
     try {
       const response = await axios.post(
         url,
@@ -33,15 +36,35 @@ const MembersApproval = ({ title }) => {
           },
         }
       );
-      const removeAdmin = response.data?.data.filter((item) => item.is_admin == 0);
-      const removeLoggedInUser = removeAdmin.filter((item) => item.id != auth.user.id);
-      setData(removeLoggedInUser);
-      setFilteredData(removeLoggedInUser);
+
+      const pendingAndRejected = response.data?.data.filter((item) => item.status == 0 || item.status == 2);
+      setData(pendingAndRejected);
+      setFilteredData(pendingAndRejected);
+      setloader(false);
+    } catch (error) {}
+  };
+  const getAllMembersForGroup = async () => {
+    let url = `${api_url}/groups/${group_id}/members`;
+    try {
+      const response = await axios.get(url, {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${auth.token}`,
+        },
+      });
+
+      const pendingAndRejected = response.data?.data.filter((item) => item.status == 0 || item.status == 2);
+      setData(pendingAndRejected);
+      setFilteredData(pendingAndRejected);
       setloader(false);
     } catch (error) {}
   };
   useEffect(() => {
-    getMembers();
+    if (group_id) {
+      getAllMembersForGroup();
+    } else {
+      getAllMembers();
+    }
   }, []);
 
   const handleSearch = (e) => {
@@ -49,28 +72,34 @@ const MembersApproval = ({ title }) => {
     if (e.target.value == "") {
       setFilteredData(data);
     } else {
-      const filtered = data.filter((member) => member.name.toLowerCase().includes(e.target.value.toLowerCase()) || member.email.toLowerCase().includes(e.target.value.toLowerCase()));
+      const filtered = data.filter((member) => member?.user.name.toLowerCase().includes(e.target.value.toLowerCase()) || member?.user.email.toLowerCase().includes(e.target.value.toLowerCase()));
       setFilteredData(filtered);
     }
   };
 
   const columns = [
-    {
+    !group_id && {
       name: "Avatar",
-      selector: (row) => <img src={row.image || "assets/media/avatar.webp"} className="img-fluid w-50px aspect-ratio-1 rounded my-2" />,
+      selector: (row) => <img src={row?.user?.image || "/assets/media/avatar.webp"} className="img-fluid w-50px aspect-ratio-1 rounded my-2" />,
     },
     {
       name: "Name",
-      selector: (row) => row.name,
+      selector: (row) => row?.user?.name,
       sortable: true,
     },
     {
       name: "Email",
-      selector: (row) => row.email,
+      selector: (row) => row?.user?.email,
+    },
+    !group_id && {
+      name: "Group",
+      sortable: true,
+      selector: (row) => row?.group?.name,
     },
     {
-      name: "Phone",
-      selector: (row) => row.phone,
+      name: "Status",
+      center: "center",
+      selector: (row) => (row.status == 2 ? <span className="badge bg-danger p-1 px-3">Rejected</span> : <span className="badge bg-warning text-dark p-1 px-3">Pending</span>),
     },
     {
       name: "Action",
@@ -78,53 +107,102 @@ const MembersApproval = ({ title }) => {
       selector: (row) => (
         <div className="d-flex justify-content-center gap-2">
           <button
-            className="btn aspect-ratio-1 btn-sm btn-info"
+            className="btn btn-sm btn-success fs-12"
+            disabled={selectedData.length > 0 ? true : false}
             onClick={() => {
-              setselectedMember(row);
-              setaddMemberToGroupModal(true);
+              takeAction(1, row.id);
             }}
           >
-            <i className="fa-solid fa-plus"></i>
+            Approve
           </button>
           <button
-            className="btn aspect-ratio-1 btn-sm btn-success"
+            className="btn btn-sm btn-danger fs-12"
+            disabled={selectedData.length > 0 ? true : false || row.status != 2 ? false : true}
             onClick={() => {
-              navigate("/member/edit", { state: { member: row } });
+              if (row.status !== 2) {
+                takeAction(2, row.id);
+              }
             }}
           >
-            <i className="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button
-            className="btn aspect-ratio-1 btn-sm btn-danger"
-            onClick={() => {
-              deleteMember(row.id, auth.token);
-            }}
-          >
-            <i className="fa-solid fa-trash"></i>
+            Rejected
           </button>
         </div>
       ),
     },
-  ];
+  ].filter(Boolean);
 
+  const handleSelectedRows = (data) => {
+    setselectedData(data.selectedRows);
+  };
+  useEffect(() => {}, [selectedData]);
+
+  const takeAction = async (status, id) => {
+    let url = api_url + `/groups/members/update/status`;
+    let singleData = { id, status };
+    let bulkData = selectedData.map((i) => i.id);
+    bulkData = bulkData.map((i) => {
+      return {
+        id: i,
+        status: status,
+      };
+    });
+    let data = {
+      group_members: selectedData?.length > 0 ? bulkData : { singleData },
+    };
+
+    try {
+      let response = await axios.post(url, data, {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${auth.token}`,
+        },
+      });
+      if (response.data.success) {
+        window.location.reload();
+      }
+    } catch (error) {}
+  };
   return (
     <div>
       {loader && <Loader />}
-      <div className="d-flex justify-content-end">
-        <Link to={"/member/add"} className="btn btn-c-primary">
-          Add Member
-        </Link>
+      <div className="d-flex justify-content-between">
+        <div className="wrap">
+          {selectedData?.length > 0 && (
+            <div className="d-flex justify-content-center gap-2 align-items-center">
+              <h6 className="m-0 fw-bold">Bulk Action</h6>
+              <button
+                className="btn btn-sm btn-success"
+                onClick={() => {
+                  takeAction(1);
+                }}
+              >
+                Approve
+              </button>
+              <button
+                className="btn btn-sm btn-danger"
+                onClick={() => {
+                  takeAction(2);
+                }}
+              >
+                Rejected
+              </button>
+            </div>
+          )}
+        </div>
+        <input type="text" placeholder="Search by Name or Email" className="form-control w-25" value={search} onChange={handleSearch} />
       </div>
-      <hr />
       <DataTable
         columns={columns}
         data={filteredData}
+        selectableRows
+        onSelectedRowsChange={handleSelectedRows}
+        clearSelectedRows={clearRows}
         progressPending={loader}
         pagination
         highlightOnHover
         pointerOnHover
-        subHeader
-        subHeaderComponent={<input type="text" placeholder="Search by Name or Email" className="form-control w-25" value={search} onChange={handleSearch} />}
+        // subHeader
+        // subHeaderComponent={<input type="text" placeholder="Search by Name or Email" className="form-control w-25" value={search} onChange={handleSearch} />}
         noDataComponent={!loader && <div className="text-danger">No members found. Please try a different search or add members.</div>}
       />
       {addMemberToGroupModal && <AddMemberToGroup open={addMemberToGroupModal} setopen={setaddMemberToGroupModal} auth={auth} member={selectedMember} />}

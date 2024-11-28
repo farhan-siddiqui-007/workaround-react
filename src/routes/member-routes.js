@@ -3,6 +3,7 @@ import { ProtectedRoute } from "./manageRoutes";
 import Members from "../components/dashboard/components/members/Members";
 import AddMember from "../components/dashboard/components/members/AddMember";
 import EditMember from "../components/dashboard/components/members/EditMember";
+import MembersApproval from "../components/dashboard/components/members/MembersApproval";
 
 export const memberRoutes = (Route) => {
   return (
@@ -28,6 +29,14 @@ export const memberRoutes = (Route) => {
         element={
           <ProtectedRoute>
             <EditMember title="Edit Member" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/members/approval"
+        element={
+          <ProtectedRoute>
+            <MembersApproval title="Members Approval" />
           </ProtectedRoute>
         }
       />

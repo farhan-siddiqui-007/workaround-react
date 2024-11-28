@@ -12,6 +12,7 @@ import { Toggle } from "../../../partials/Toggle";
 import SendInvite from "./SendInvite";
 import SendCode from "./SendCode";
 import Modal from "react-responsive-modal";
+import MembersApproval from "../members/MembersApproval";
 
 const EditGroup = ({ title }) => {
   const { setchildTitle, auth } = useOutletContext();
@@ -26,13 +27,13 @@ const EditGroup = ({ title }) => {
   const [groupMembers, setgroupMembers] = useState([]);
   const [memberDetailModal, setmemberDetailModal] = useState(false);
   const [selectedMember, setselectedMember] = useState("");
-  const [userGroup, setuserGroup] = useState('')
+  const [userGroup, setuserGroup] = useState("");
+  const [requestModal, setrequestModal] = useState(false);
 
   useEffect(() => {
     setchildTitle(title);
 
-    setuserGroup(auth?.groups?.filter(i=>i.group_id == group.id)[0]);
-    
+    setuserGroup(auth?.groups?.filter((i) => i.group_id == group.id)[0]);
   }, [setchildTitle]);
 
   const handleImageChange = (type, event) => {
@@ -140,8 +141,6 @@ const EditGroup = ({ title }) => {
     return () => {
       window.removeEventListener("beforeunload", localStorage.removeItem("groupCode"));
     };
-
-    
   }, []);
 
   const makeAdmin = async () => {
@@ -329,11 +328,22 @@ const EditGroup = ({ title }) => {
             </div>
 
             <div className="card p-4 shadow my-3">
-              <h5 className="m-0">Members</h5>
+              <div className="d-flex justify-content-between align-items-center">
+                <h5 className="m-0">Members</h5>
+                {groupMembers.filter((i) => i.status == 0 || i.status == 2).length > 0 && <button
+                  type="button"
+                  className="btn btn-sm btn-c-primary"
+                  onClick={() => {
+                    setrequestModal(true);
+                  }}
+                >
+                  Requests <span className="px-2 rounded fw-bold bg-white text-c-primary">{groupMembers.filter((i) => i.status == 0 || i.status == 2).length}</span>
+                </button>}
+              </div>
               <hr />
               <div className="row">
                 {groupMembers &&
-                  groupMembers.map((member, index) => {
+                  groupMembers.filter(i=>i.status == 1).map((member, index) => {
                     return (
                       <div className="col-2 p-1" key={index}>
                         <img
@@ -371,9 +381,13 @@ const EditGroup = ({ title }) => {
               <p className="fs-12 mb-1">Email: {selectedMember?.user?.email}</p>
               <p className="fs-12 m-0">Phone: {selectedMember?.user?.phone}</p>
               <div className="d-flex justify-content-end gap-1 mt-4">
-                {userGroup?.is_admin && auth.user?.is_admin || userGroup?.user_id != selectedMember?.user_id ? <button className={`btn btn-danger btn-sm fs-12`} disabled={loader && true} onClick={removeMember}>
-                  Remove Member
-                </button> : ''}
+                {(userGroup?.is_admin && auth.user?.is_admin) || userGroup?.user_id != selectedMember?.user_id ? (
+                  <button className={`btn btn-danger btn-sm fs-12`} disabled={loader && true} onClick={removeMember}>
+                    Remove Member
+                  </button>
+                ) : (
+                  ""
+                )}
                 {selectedMember?.is_admin ? (
                   <button className={`btn btn-c-primary btn-sm fs-12`} disabled={loader && true} onClick={removeAdmin}>
                     Remove Admin
@@ -386,6 +400,18 @@ const EditGroup = ({ title }) => {
               </div>
             </div>
           </div>
+        </div>
+      </Modal>
+      <Modal
+        open={requestModal}
+        onClose={() => {
+          setrequestModal(false);
+        }}
+        center
+        classNames={{ overlay: "", modal: "border-radius-10 w-100" }}
+      >
+        <div className="py-5">
+          <MembersApproval group_id={group.id} />
         </div>
       </Modal>
       <ToastContainer />

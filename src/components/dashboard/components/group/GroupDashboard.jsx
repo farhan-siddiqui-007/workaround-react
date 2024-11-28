@@ -253,7 +253,7 @@ const GroupDashboard = ({ title }) => {
             <hr />
             <div className="row">
               {members &&
-                members.map((member, index) => {
+                members.filter(i=>i.status == 1).map((member, index) => {
                   return (
                     <div
                       className="col-md-2 text-center cursor-pointer"

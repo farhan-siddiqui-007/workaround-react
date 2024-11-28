@@ -248,3 +248,21 @@ let inactivityTime = function () {
 
 // Initialize the inactivity time tracking
 inactivityTime();
+
+// export function formatDate(timestamp) {
+//   const date = new Date(timestamp);
+//   const options = { year: 'numeric', month: 'long', day: 'numeric' };
+//   return new Intl.DateTimeFormat('en-US', options).format(date);
+// }
+
+export function formatDate(timestamp) {
+  const date = new Date(timestamp);
+
+  // Get individual date components
+  const day = String(date.getDate()).padStart(2, "0"); // Ensures 2-digit day
+  const month = date.toLocaleString("en-US", { month: "short" }); // Abbreviated month
+  const year = date.getFullYear(); // Full year
+
+  // Return the formatted date
+  return `${day}-${month}-${year}`;
+}

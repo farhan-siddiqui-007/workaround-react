@@ -36,7 +36,7 @@ const AddMemberToGroup = ({ auth, open, setopen, member }) => {
       );
       if (response.data.success) {
         setgroups(response.data.data);
-        
+
         // toastify("Group created successfully", "bg-success");
       }
     } catch (error) {
@@ -47,8 +47,7 @@ const AddMemberToGroup = ({ auth, open, setopen, member }) => {
 
   useEffect(() => {
     getGroups();
-    console.log(member,'member');
-    
+    console.log(member, "member");
   }, []);
 
   const addToGroup = async () => {
@@ -57,7 +56,7 @@ const AddMemberToGroup = ({ auth, open, setopen, member }) => {
     try {
       const response = await axios.post(
         url,
-        { group_id: selectedOption?.value, members: [member?.id] },
+        { group_id: selectedOption?.value, members: [{id:member?.id,is_admin:0}] },
         {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
@@ -97,7 +96,9 @@ const AddMemberToGroup = ({ auth, open, setopen, member }) => {
               <h4>{member.name}</h4>
             </div>
             <hr />
-            <Select value={selectedOption} onChange={handleChange} options={options} isMulti={false} />
+            <div className="overflow-scroll" style={{ minHeight: "150px" }}>
+              <Select value={selectedOption} onChange={handleChange} options={options} isMulti={false} />
+            </div>
             <hr />
             <div className="d-flex justify-content-between">
               {selectedOption ? (

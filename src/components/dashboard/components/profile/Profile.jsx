@@ -144,6 +144,8 @@ const Profile = ({ title }) => {
         }
       );
       if (response.data.success) {
+        user.email_verified_at = true;
+        setOpen(false);
         // setotpScreen("success");
         // Cookies.set(response.data.user)
       }
@@ -216,8 +218,8 @@ const Profile = ({ title }) => {
                   <p className="form-control m-0">{user.email}</p>
                   {user.email_verified_at ? (
                     <>
-                      <p className="btn btn-success d-flex align-items-center gap-2">
-                        <i class="fa-solid fa-check"></i> Verified
+                      <p className="btn btn-success d-flex align-items-center gap-2 cursor-unset">
+                        <i className="fa-solid fa-check"></i> Verified
                       </p>
                     </>
                   ) : (

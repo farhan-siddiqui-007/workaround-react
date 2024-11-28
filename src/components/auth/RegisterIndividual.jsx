@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import { registerIndividualForm } from "../../schemas/Validation";
 import { api_url } from "../../Data";
@@ -6,9 +6,21 @@ import axios from "axios";
 import FieldError from "../partials/FieldError";
 import SideLayout from "./SideLayout";
 import Submit_Button from "../partials/Submit_Button";
+import { useSearchParams } from "react-router-dom";
 
 const RegisterIndividual = () => {
   const [successMessage, setsuccessMessage] = useState(false);
+  const [groupCode, setgroupCode] = useState("");
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const g_code = searchParams.get("group_code");
+    if (g_code) {
+      setgroupCode(g_code);
+    }
+  }, [searchParams]);
+
   const initialValues = {
     firstName: "",
     lastName: "",
@@ -29,6 +41,7 @@ const RegisterIndividual = () => {
         password: values.password,
         password_confirmation: values.c_password,
         phone: values.phoneNumber,
+        ...(groupCode && { group_code: groupCode }),
       };
       let url = api_url + "/register";
       try {
@@ -98,14 +111,14 @@ const RegisterIndividual = () => {
                     </div>
                   </div>
                 </div>
-                <Submit_Button classes={'btn btn-c-primary gt'} text={'Submit'} />
+                <Submit_Button classes={"btn btn-c-primary gt"} text={"Submit"} />
               </div>
             </form>
           ) : (
             <>
               <div className="text-center">
                 <h5 className="px-4 text-success fw-bold">Thank you for registering!</h5>
-                <h5 className="px-4">As an individual account holder, please use our mobile application to continue accessing our services.</h5>
+                {groupCode ? <h5 className="px-4">Your request has been submitted and is pending admin approval.</h5> : <h5 className="px-4">As an individual account holder, please use our mobile application to continue accessing our services.</h5>}
               </div>
             </>
           )}

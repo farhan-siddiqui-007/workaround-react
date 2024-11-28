@@ -138,6 +138,7 @@ const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
               handleRoleChange(e, row);
             }}
             defaultValue={row.is_admin}
+            disabled={!selectedData.some((selectedRow) => selectedRow.id === row.id)}
           >
             <option value={0}>Member</option>
             <option value={1}>Admin</option>
@@ -231,7 +232,7 @@ const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
               <input type="text" className="form-control w-50" placeholder="Search member..." value={search} onChange={handleDTSearch} />
             </div>
             <hr />
-            <DataTable
+            {selectedGroup ? <DataTable
               selectableRows
               onSelectedRowsChange={handleSelectedRows}
               clearSelectedRows={clearRows}
@@ -247,7 +248,7 @@ const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
               noDataComponent={!loader && <div className="text-danger">No members found. Please try a different search or add members.</div>}
               // subHeader
               // subHeaderComponent={my search field}
-            />
+            /> : <p className="text-center text-danger text-capitalize">Please select group</p>}
             <hr />
             <div className="d-flex justify-content-between">
               <div className="d-flex gap-2">

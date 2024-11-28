@@ -41,10 +41,7 @@ const Sidebar = () => {
 
         {/* Organization Management */}
         <li className="fs-12">
-          <span
-            className="fw-bold"
-            onClick={() => handleToggle("org")}
-          >
+          <span className="fw-bold" onClick={() => handleToggle("org")}>
             Organization Management
           </span>
           <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "org" ? "" : "collapse"}`}>
@@ -62,18 +59,15 @@ const Sidebar = () => {
 
         {/* Members Management */}
         <li className="fs-12">
-          <span
-            className="fw-bold"
-            onClick={() => handleToggle("members")}
-          >
+          <span className="fw-bold" onClick={() => handleToggle("members")}>
             Members Management
           </span>
           <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "members" ? "" : "collapse"}`}>
             <li className="fs-12">
-              <NavLink to="/member/add">Invite Member</NavLink>
+              <NavLink to="/member/add">Add Member</NavLink>
             </li>
             <li className="fs-12">
-              <NavLink to="/subscription-plan">Approvals</NavLink>
+              <NavLink to="/members/approval">Approvals</NavLink>
             </li>
             <li className="fs-12">
               <NavLink to="/members">Members List</NavLink>
@@ -83,10 +77,7 @@ const Sidebar = () => {
 
         {/* Group Management */}
         <li className="fs-12">
-          <span
-            className="fw-bold"
-            onClick={() => handleToggle("group")}
-          >
+          <span className="fw-bold" onClick={() => handleToggle("group")}>
             Group Management
           </span>
           <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "group" ? "" : "collapse"}`}>

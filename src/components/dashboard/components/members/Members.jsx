@@ -13,8 +13,8 @@ const Members = ({ title }) => {
   const [data, setData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [search, setSearch] = useState("");
-  const [addMemberToGroupModal, setaddMemberToGroupModal] = useState(false)
-  const [selectedMember, setselectedMember] = useState('')
+  const [addMemberToGroupModal, setaddMemberToGroupModal] = useState(false);
+  const [selectedMember, setselectedMember] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
     setchildTitle(title);
@@ -76,8 +76,20 @@ const Members = ({ title }) => {
       name: "Action",
       center: "center",
       selector: (row) => (
-        <div className="d-flex justify-content-center gap-2">
-          <button className="btn aspect-ratio-1 btn-sm btn-info" onClick={()=>{setselectedMember(row);setaddMemberToGroupModal(true)}}>
+        <div className="d-flex justify-content-center gap-2 align-items-center">
+          <label className="switch sm">
+            <input type="checkbox" value={row.status} checked={row.status == 1} onChange={() => toggleStatus(row.id, row.status == 1 ? 0 : 1)} />
+            <span className="slider round"></span>
+          </label>
+
+          <button
+            className="btn aspect-ratio-1 btn-sm btn-info"
+            onClick={() => {
+              setselectedMember(row);
+              setaddMemberToGroupModal(true);
+            }}
+            data-bs-toggle="tooltip" title="Add to group"
+          >
             <i className="fa-solid fa-plus"></i>
           </button>
           <button
@@ -85,6 +97,7 @@ const Members = ({ title }) => {
             onClick={() => {
               navigate("/member/edit", { state: { member: row } });
             }}
+            data-bs-toggle="tooltip" title="Edit Member"
           >
             <i className="fa-solid fa-pen-to-square"></i>
           </button>
@@ -93,6 +106,7 @@ const Members = ({ title }) => {
             onClick={() => {
               deleteMember(row.id, auth.token);
             }}
+            data-bs-toggle="tooltip" title="Delete Member"
           >
             <i className="fa-solid fa-trash"></i>
           </button>
@@ -100,7 +114,23 @@ const Members = ({ title }) => {
       ),
     },
   ];
-
+  const toggleStatus = (id, newStatus) => {
+    setFilteredData((prevData) => prevData.map((row) => (row.id === id ? { ...row, status: newStatus } : row)));
+    let url = api_url + `/members/status/update`;
+    try {
+      let response = axios.post(
+        url,
+        { id: id, status: newStatus },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        }
+      );
+      console.log(response);
+    } catch (error) {}
+  };
   return (
     <div>
       {loader && <Loader />}

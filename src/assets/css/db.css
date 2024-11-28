@@ -137,5 +137,11 @@ body {
         display: grid;
       }
     }
+
+    .rmdp-input{
+      padding: 15px 5px;
+      width: 250px;
+      text-align: center;
+    }
   }
 }

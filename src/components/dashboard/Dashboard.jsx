@@ -5,16 +5,46 @@ import { Link, useOutletContext } from "react-router-dom";
 import axios from "axios";
 import Cookies from "js-cookie";
 import { logout } from "../../assets/js/custom";
+import Loader from "../Loader";
 
 const Dashboard = ({ title }) => {
-  const { setchildTitle,auth } = useOutletContext();
+  const { setchildTitle, auth } = useOutletContext();
+  const [data, setdata] = useState([]);
+  const [loader, setloader] = useState(false)
   let token = Cookies.get("token");
   useEffect(() => {
     setchildTitle(title);
   }, [setchildTitle]);
 
+  const getDashboardData = async () => {
+    setloader(true)
+    const url = api_url + `/organization/dashboard`;
+    try {
+      const response = await axios.post(
+        url,
+        { organization_id: auth.organization.id },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        }
+      );
+      const res = response.data;
+      if (res.success) {
+        setdata(res.data);
+      }
+    } catch (error) {}
+    setloader(false)
+  };
+
+  useEffect(() => {
+    getDashboardData();
+  }, []);
+
   return (
     <div>
+      {loader && <Loader/>}
       <div className="wrap temp text-center d-none">
         <h1 className="text-white">Dashboard Screen</h1>
         <button
@@ -36,7 +66,7 @@ const Dashboard = ({ title }) => {
                     <i className="align-content-center fa-solid fa-people-line fs-72"></i>
                     <div className="wrap">
                       <h6>Total Groups</h6>
-                      <h2 className="fs-1 fw-bold">19</h2>
+                      <h2 className="fs-1 fw-bold">{data?.groups?.length}</h2>
                     </div>
                   </div>
                 </Link>
@@ -49,7 +79,7 @@ const Dashboard = ({ title }) => {
                     <i className="align-content-center fa-solid fa-chart-line fs-72"></i>
                     <div className="wrap">
                       <h6>Active Members</h6>
-                      <h2 className="fs-1 fw-bold">19</h2>
+                      <h2 className="fs-1 fw-bold">{data?.active_members?.length}</h2>
                     </div>
                   </div>
                 </Link>
@@ -61,8 +91,8 @@ const Dashboard = ({ title }) => {
                   <div className="d-flex justify-content-between">
                     <i className="align-content-center fa-solid fa-person-circle-check fs-72"></i>
                     <div className="wrap">
-                      <h6>Member Approvals</h6>
-                      <h2 className="fs-1 fw-bold">19</h2>
+                      <h6>Inactive Member</h6>
+                      <h2 className="fs-1 fw-bold">{data?.pending_members?.length}</h2>
                     </div>
                   </div>
                 </Link>
