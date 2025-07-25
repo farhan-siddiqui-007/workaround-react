@@ -1,99 +1,319 @@
 import React, { useState, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { assets_url } from "../../../Data";
+import { api_url, assets_url } from "../../../Data";
+import Modal from "react-responsive-modal";
+import { useFormik } from "formik";
+import { bugReport } from "../../../schemas/Validation";
+import axios from "axios";
+import { toast, ToastContainer } from "react-toastify";
+import FieldError from "../../partials/FieldError";
+import Loader from "../../Loader";
+import Submit_Button from "../../partials/Submit_Button";
 
-const Sidebar = () => {
+const Sidebar = ({ auth }) => {
   const [toggle, settoggle] = useState("");
   const location = useLocation();
+  const [open, setopen] = useState(false);
+  const [loader, setloader] = useState(false);
 
   // Function to toggle menus
   const handleToggle = (ele) => {
     if (toggle === ele) {
-      settoggle(""); // Close if already open
+      if (ele == "accounts") {
+        settoggle("org");
+      } else {
+        settoggle(""); // Close if already open
+      }
     } else {
       settoggle(ele); // Open new one
     }
   };
 
-  // useEffect to set the active menu based on current route
   useEffect(() => {
-    // Check the current path and determine which menu to expand
-    if (location.pathname.includes("/organization")) {
+    if (location.pathname.startsWith("/organization")) {
       settoggle("org");
-    } else if (location.pathname.includes("/member")) {
+    } else if (location.pathname.startsWith("/members")) {
       settoggle("members");
-    } else if (location.pathname.includes("/group")) {
+    } else if (location.pathname.startsWith("/group")) {
       settoggle("group");
+    } else if (location.pathname.startsWith("/archive")) {
+      settoggle("archive"); // Archive data ko toggle karo
     }
-  }, [location.pathname]); // Runs when location.pathname changes
+  }, [location.pathname]);
+
+  const bugInitials = {
+    subject: "",
+    bug: "",
+    priority: "",
+  };
+  const bug_formik = useFormik({
+    initialValues: bugInitials,
+    validationSchema: bugReport,
+    onSubmit: async (values) => {
+      setloader(true);
+      let url = api_url + "/support/ticket";
+      const formData = new FormData();
+      formData.append("user_id", auth.user.id);
+      formData.append("subject", values.subject);
+      formData.append("reason", values.bug);
+      formData.append("priority", values.priority);
+      values.attachment && formData.append("file", values.attachment ?? null);
+
+      try {
+        const response = await axios.post(url, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        });
+        if (response.data.success) {
+          toast("Ticket submitted successfully!", {
+            position: "bottom-right",
+            autoClose: 3000,
+            theme: "dark",
+            className: "bg-c-gradient",
+          });
+          setloader(false);
+          setopen(false);
+        }
+      } catch (error) {
+        toast(error.message, {
+          position: "bottom-right",
+          autoClose: 3000,
+          theme: "dark",
+          className: "bg-danger",
+        });
+        setloader(false);
+      }
+    },
+  });
 
   return (
-    <div className="sidebar p-2 border-end border-dark shadow bg-c-body">
-      <div className="wrap col-md-6 mx-auto my-3">
-        <img src={`${assets_url}/media/logo-icon.png`} className="img-fluid w-100" alt="" />
+    <>
+      <div className="sidebar position-relative p-2 border-end border-dark shadow bg-c-body">
+        <div className="wrap col-md-6 mx-auto my-3">
+          <img src={`${assets_url}/media/logo-icon.png`} className="img-fluid w-100" alt="" />
+        </div>
+        <ul className="list-unstyled mt-5">
+          <li className="fs-12">
+            <NavLink
+              to="/dashboard"
+              onClick={() => {
+                settoggle("");
+              }}
+              className="fw-bold"
+            >
+              Dashboard
+            </NavLink>
+          </li>
+          <li className="fs-12">
+            <NavLink
+              to="/profile"
+              onClick={() => {
+                settoggle("");
+              }}
+              className="fw-bold"
+            >
+              Manage Profile
+            </NavLink>
+          </li>
+          {/* Organization Management */}
+          {(auth?.permissions?.organization_profile_view || auth?.permissions?.upgrade_plan || auth?.permissions?.view_transaction) && (
+            <li className="fs-12">
+              <span className="fw-bold" onClick={() => handleToggle("org")}>
+                Organization Management
+              </span>
+              <ul className={`list-unstyled my-2 animate__animated animate__flipInX animate__faster ${toggle === "org" || toggle === "accounts" ? "" : "collapse"}`}>
+                {auth?.permissions?.organization_profile_view && (
+                  <li className="fs-12">
+                    <NavLink to="/organization/profile">Profile Setting</NavLink>
+                  </li>
+                )}
+                <li className="fs-12">
+                  <span className="inner d-flex justify-content-between align-items-center" onClick={() => handleToggle("accounts")}>
+                    Accounts <i className={`fa-solid ${toggle === "accounts" ? "fa-chevron-up" : "fa-chevron-down"}`}></i>
+                  </span>
+                  <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "accounts" ? "" : "collapse"}`}>
+                    {auth?.permissions?.upgrade_plan && (
+                      <li className="fs-12">
+                        <NavLink to="/organization/upgrade-plan">Upgrade Plan</NavLink>
+                      </li>
+                    )}
+                    {auth?.permissions?.view_transaction && (
+                      <li className="fs-12">
+                        <NavLink to="/organization/payment-history">Payment History</NavLink>
+                      </li>
+                    )}
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          )}
+
+          {/* Members Management */}
+          {auth?.permissions?.member_management && (auth?.permissions?.create_member || auth?.permissions?.update_member_status || auth?.permissions?.view_member) && (
+            <li className="fs-12">
+              <span className="fw-bold" onClick={() => handleToggle("members")}>
+                Members Management
+              </span>
+              {auth?.permissions?.member_management && (
+                <ul className={`list-unstyled my-2 animate__animated animate__flipInX animate__faster ${toggle === "members" ? "" : "collapse"}`}>
+                  {auth?.permissions?.create_member && (
+                    <li className="fs-12">
+                      <NavLink to="/member/add">Add Member</NavLink>
+                    </li>
+                  )}
+                  {auth?.permissions?.update_member_status && (
+                    <li className="fs-12">
+                      <NavLink to="/members/approval">Approvals</NavLink>
+                    </li>
+                  )}
+                  {auth?.permissions?.view_member && (
+                    <li className="fs-12">
+                      <NavLink to="/members">Members List</NavLink>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </li>
+          )}
+          {(auth?.permissions?.manage_permissions || auth?.permissions?.manage_roles) && (
+            <li className="fs-12">
+              <NavLink
+                to="/assign-permission"
+                onClick={() => {
+                  settoggle("");
+                }}
+                className="fw-bold"
+              >
+                Roles / Permissions
+              </NavLink>
+            </li>
+          )}
+          {/* Group Management */}
+          {(auth?.permissions?.create_group || auth?.permissions?.group_mamagement || auth?.permissions?.view_group) && (
+            <li className="fs-12">
+              <span className="fw-bold" onClick={() => handleToggle("group")}>
+                Group Management
+              </span>
+              <ul className={`list-unstyled my-2 animate__animated animate__flipInX animate__faster ${toggle === "group" ? "" : "collapse"}`}>
+                {auth?.permissions?.create_group && (
+                  <li className="fs-12">
+                    <NavLink to="/group/create">Add Group</NavLink>
+                  </li>
+                )}
+                {auth?.permissions?.group_management && (
+                  <li className="fs-12">
+                    <NavLink to="/group/dashboard">Dashboard</NavLink>
+                  </li>
+                )}
+                {auth?.permissions?.view_group && (
+                  <li className="fs-12">
+                    <NavLink to="/groups">Groups</NavLink>
+                  </li>
+                )}
+                {auth?.permissions && (
+                  <li className="fs-12">
+                    <NavLink to="/upload-csv">Upload CSV</NavLink>
+                  </li>
+                )}
+              </ul>
+            </li>
+          )}
+          {auth?.permissions?.archive && (
+            <li className="fs-12">
+              <span className="fw-bold" onClick={() => handleToggle("archive")}>
+                Archive Data
+              </span>
+              <ul className={`list-unstyled my-2 animate__animated animate__flipInX animate__faster ${toggle === "archive" ? "" : "collapse"}`}>
+                <li className="fs-12">
+                  <NavLink to="/archive/members">Members</NavLink>
+                </li>
+                <li className="fs-12">
+                  <NavLink to="/archive/markers">Markers</NavLink>
+                </li>
+              </ul>
+            </li>
+          )}
+        </ul>
+        <button
+          type="button"
+          onClick={() => {
+            setopen(true);
+          }}
+          className="bottom-0 btn btn-c-secondary mb-4 position-absolute start-50 translate-middle-x w-75"
+        >
+          Support Ticket <i className="fa-solid fa-bug"></i>
+        </button>
+        <Modal
+          open={open}
+          onClose={() => {
+            setopen(false);
+          }}
+          center
+          classNames={{ overlay: "", modal: "col-md-4 border-radius-10" }}
+        >
+          <h5 className="m-0">Support Ticket</h5>
+          <hr />
+          <div className="card border-0">
+            <form onSubmit={bug_formik.handleSubmit}>
+              <div className="bug">
+                <div className="group mb-2">
+                  <label htmlFor="subject" className="small">
+                    Subject
+                  </label>
+                  <input type="text" name="subject" value={bug_formik.subject} onChange={bug_formik.handleChange} className="form-control" />
+                  <FieldError field="subject" formik={bug_formik} />
+                </div>
+                <div className="group mb-2">
+                  <label htmlFor="bug" className="small">
+                    Write Details
+                  </label>
+                  <textarea name="bug" value={bug_formik.bug} onChange={bug_formik.handleChange} rows={5} className="form-control"></textarea>
+                  <FieldError field="bug" formik={bug_formik} />
+                </div>
+                <div className="row">
+                  <div className="col-md-6">
+                    <div className="group mb-2">
+                      <label htmlFor="priority" className="small">
+                        Priority
+                      </label>
+                      <select name="priority" className="form-select" value={bug_formik.priority} onChange={bug_formik.handleChange}>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="col-md-6">
+                    <div className="group mb-2">
+                      <label htmlFor="attachment" className="small">
+                        Attachment
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="form-control"
+                        name="attachment"
+                        onChange={(event) => {
+                          bug_formik.setFieldValue("attachment", event.currentTarget.files[0]);
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <hr />
+                <div className="text-center">
+                  <Submit_Button text={"Submit"} classes={"btn btn-c-primary"} btnLoader={loader} />
+                </div>
+              </div>
+            </form>
+          </div>
+        </Modal>
+        <ToastContainer />
       </div>
-      <ul className="list-unstyled mt-5">
-        <li className="fs-12">
-          <NavLink to="/dashboard" className="fw-bold">
-            Dashboard
-          </NavLink>
-        </li>
-
-        {/* Organization Management */}
-        <li className="fs-12">
-          <span className="fw-bold" onClick={() => handleToggle("org")}>
-            Organization Management
-          </span>
-          <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "org" ? "" : "collapse"}`}>
-            <li className="fs-12">
-              <NavLink to="/organization/profile">Profile Setting</NavLink>
-            </li>
-            <li className="fs-12">
-              <NavLink to="/plans">Subscription Plan</NavLink>
-            </li>
-            <li className="fs-12">
-              <NavLink to="/organization/payment-history">Payment History</NavLink>
-            </li>
-          </ul>
-        </li>
-
-        {/* Members Management */}
-        <li className="fs-12">
-          <span className="fw-bold" onClick={() => handleToggle("members")}>
-            Members Management
-          </span>
-          <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "members" ? "" : "collapse"}`}>
-            <li className="fs-12">
-              <NavLink to="/member/add">Add Member</NavLink>
-            </li>
-            <li className="fs-12">
-              <NavLink to="/members/approval">Approvals</NavLink>
-            </li>
-            <li className="fs-12">
-              <NavLink to="/members">Members List</NavLink>
-            </li>
-          </ul>
-        </li>
-
-        {/* Group Management */}
-        <li className="fs-12">
-          <span className="fw-bold" onClick={() => handleToggle("group")}>
-            Group Management
-          </span>
-          <ul className={`list-unstyled mt-2 animate__animated animate__flipInX animate__faster ${toggle === "group" ? "" : "collapse"}`}>
-            <li className="fs-12">
-              <NavLink to="/group/create">Add Group</NavLink>
-            </li>
-            <li className="fs-12">
-              <NavLink to="/group/dashboard">Dashboard</NavLink>
-            </li>
-            <li className="fs-12">
-              <NavLink to="/groups">Groups</NavLink>
-            </li>
-          </ul>
-        </li>
-      </ul>
-    </div>
+    </>
   );
 };
 

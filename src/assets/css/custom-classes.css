@@ -80,7 +80,7 @@ a:hover {
   text-decoration: none;
   color: inherit;
 }
-.z-index-l {
+.z-index-max {
   z-index: 99999 !important;
   position: relative;
 }
@@ -109,6 +109,9 @@ a:hover {
 .border-2px {
   border-width: 2px !important;
 }
+.w-0px {
+  width: 0px;
+}
 .w-20px {
   width: 20px;
 }
@@ -136,8 +139,20 @@ a:hover {
 .w-300px {
   width: 300px;
 }
+.w-15per {
+  width: 15%;
+}
+.w-20per {
+  width: 20%;
+}
+.w-80per {
+  width: 80%;
+}
 .w-fit {
   width: fit-content;
+}
+.fw-semibold {
+  font-weight: 600;
 }
 .min-height-360 {
   min-height: 360px;
@@ -196,7 +211,9 @@ a:hover {
 .place-content-center {
   place-content: center;
 }
-
+.h-100vh {
+  height: 100vh;
+}
 .btn {
   &.btn-c-primary {
     background-color: var(--primary);
@@ -216,7 +233,12 @@ a:hover {
     background-color: transparent;
     border: 1px solid var(--primary);
     transition: 0.3s;
-
+    &.active {
+      background-color: var(--primary);
+      color: #fff !important;
+      border: 1px solid var(--primary);
+      transition: 0.3s;
+    }
     &:hover {
       background-color: var(--primary);
       color: #fff !important;
@@ -230,7 +252,12 @@ a:hover {
     background-color: transparent;
     border: 1px solid var(--secondary);
     transition: 0.3s;
-
+    &.active {
+      background-color: var(--secondary);
+      color: #fff !important;
+      border: 1px solid var(--secondary);
+      transition: 0.3s;
+    }
     &:hover {
       background-color: var(--secondary);
       color: #fff !important;
@@ -241,7 +268,7 @@ a:hover {
 
   &.btn-c-secondary {
     background-color: var(--secondary);
-    color: #fff !important;
+    color: #000 !important;
     transition: 0.3s;
 
     &:hover {
@@ -282,7 +309,12 @@ a:hover {
     background-color: transparent;
     border: 1px solid var(--accent);
     transition: 0.3s;
-
+    &.active {
+      background-color: var(--accent);
+      color: #000 !important;
+      border: 1px solid var(--accent);
+      transition: 0.3s;
+    }
     &:hover {
       background-color: var(--accent);
       color: #000 !important;
@@ -295,7 +327,7 @@ a:hover {
     background-color: var(--accent);
     color: #000 !important;
     transition: 0.3s;
-
+    
     &:hover {
       background-color: transparent;
       color: var(--accent) !important;
@@ -308,7 +340,12 @@ a:hover {
     background-color: transparent;
     border: 1px solid var(--accent2);
     transition: 0.3s;
-
+    &.active {
+      background-color: var(--accent2);
+      color: #fff !important;
+      border: 1px solid var(--accent2);
+      transition: 0.3s;
+    }
     &:hover {
       background-color: var(--accent2);
       color: #fff !important;
@@ -464,7 +501,6 @@ a:hover {
   border-image: linear-gradient(45deg, var(--primary), var(--secondary), var(--primary)) 1; /* Apply gradient */
 }
 
-/* HTML: <div class="loader"></div> */
 .loader-wrap {
   position: absolute;
   width: 100%;
@@ -479,7 +515,6 @@ a:hover {
   z-index: 9999999999999999999999999999999999999999;
 }
 
-/* HTML: <div class="loader"></div> */
 .loader {
   height: 40px;
   aspect-ratio: 0.866;
@@ -534,7 +569,6 @@ a:hover {
   margin: 0;
 }
 
-/* HTML: <div class="loader"></div> */
 .spinLoader {
   width: 20px;
   --b: 8px;
@@ -621,7 +655,7 @@ a:hover {
   position: relative;
   display: inline-block;
   width: 60px;
-  height: 34px;  
+  height: 34px;
 
   & input {
     opacity: 0;
@@ -675,21 +709,19 @@ a:hover {
     }
   }
 
-  &.sm{
+  &.sm {
     width: 40px;
     height: 24px;
 
     & input {
-       
       &:checked + .slider:before {
         -webkit-transform: translateX(16px);
         -ms-transform: translateX(16px);
         transform: translateX(16px);
       }
     }
-  
+
     & .slider {
-       
       &:before {
         height: 16px;
         width: 16px;

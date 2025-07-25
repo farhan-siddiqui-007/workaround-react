@@ -9,27 +9,20 @@ import Submit_Button from "../partials/Submit_Button";
 import { useSearchParams } from "react-router-dom";
 
 const RegisterIndividual = () => {
-  const [successMessage, setsuccessMessage] = useState(false);
-  const [groupCode, setgroupCode] = useState("");
-
   const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    const g_code = searchParams.get("group_code");
-    if (g_code) {
-      setgroupCode(g_code);
-    }
-  }, [searchParams]);
+  const getParam = searchParams.get("query");
+  const query = getParam ? JSON.parse(atob(getParam)) : "";
+  const [successMessage, setsuccessMessage] = useState(false);
+  const groupCode = query?.group_code;
 
   const initialValues = {
     firstName: "",
     lastName: "",
-    email: "",
+    email: query ? query?.email : "",
     phoneNumber: "",
     password: "",
     c_password: "",
   };
-
   const formik = useFormik({
     initialValues,
     validationSchema: registerIndividualForm,
@@ -37,12 +30,13 @@ const RegisterIndividual = () => {
     onSubmit: async (values) => {
       let data = {
         name: values.firstName + " " + values.lastName,
-        email: values.email,
+        email: query ? query.email : values.email,
         password: values.password,
         password_confirmation: values.c_password,
         phone: values.phoneNumber,
         ...(groupCode && { group_code: groupCode }),
       };
+
       let url = api_url + "/register";
       try {
         const response = await axios.post(url, data, {
@@ -87,7 +81,7 @@ const RegisterIndividual = () => {
 
                       <div className="mb-3 col-md-6 ps-0">
                         <label>Email:</label>
-                        <input className="form-control" type="email" name="email" value={formik.values.email} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                        <input className="form-control" type="email" name="email" value={formik.values.email} onChange={formik.handleChange} disabled={query ? true : false} onBlur={formik.handleBlur} />
                         <FieldError field={"email"} formik={formik} />
                       </div>
 

@@ -24,9 +24,7 @@ const Groups = ({ title }) => {
 
   useEffect(() => {
     getGroups();
-    console.log(auth.user);
-    console.log(auth.groups);
-    
+    localStorage.removeItem("group");
   }, []);
 
   const getGroups = async () => {
@@ -63,7 +61,7 @@ const Groups = ({ title }) => {
       <div className="row">
         {groups &&
           (auth?.user?.is_admin ? groups : auth?.groups).map((grp, index) => {
-            grp = auth?.user?.is_admin == 0 ? grp.group : grp
+            grp = auth?.user?.is_admin == 0 ? grp.group : grp;
             return (
               <div key={index} className="col-md-3 mb-3">
                 <div className="card shadow text-center h-100 position-relative groupCard overflow-hidden border-radius-10 cursor-pointer">
@@ -82,7 +80,7 @@ const Groups = ({ title }) => {
                     <p className="position-absolute bottom-0 w-100 text-center m-0 bg-c-gradient start-50 translate-middle-x text-white fs-12 py-2">
                       <b>{grp?.member_count || 0}</b> Members
                     </p>
-                  </div>                                  
+                  </div>
                 </div>
               </div>
             );

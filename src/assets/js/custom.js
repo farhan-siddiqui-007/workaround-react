@@ -266,3 +266,22 @@ export function formatDate(timestamp) {
   // Return the formatted date
   return `${day}-${month}-${year}`;
 }
+
+export const getPermissions = async (token, permissions, setPermissions) => {
+  let url = `${api_url}/permissions`;
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const res = response.data;
+    const result = res.data.reduce((acc, permission) => {
+      acc[permission.name] = permissions.includes(permission.name);
+      return acc;
+    }, {});
+    setPermissions(result);
+    Cookies.set("permissions", JSON.stringify(result));
+  } catch (error) {}
+};

@@ -232,49 +232,61 @@ const AddMembersToGroup = ({ auth, open, setopen, group, showMembers }) => {
               <input type="text" className="form-control w-50" placeholder="Search member..." value={search} onChange={handleDTSearch} />
             </div>
             <hr />
-            {selectedGroup ? <DataTable
-              selectableRows
-              onSelectedRowsChange={handleSelectedRows}
-              clearSelectedRows={clearRows}
-              columns={columns}
-              data={showMembers ? filteredData.filter((member) => !groupMembers.some((gm) => gm.user_id == member.id)) : filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
-              // data={filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
-              progressPending={loader}
-              pagination
-              highlightOnHover
-              pointerOnHover
-              paginationPerPage={5}
-              paginationRowsPerPageOptions={[5, 10, 15, 20]}
-              noDataComponent={!loader && <div className="text-danger">No members found. Please try a different search or add members.</div>}
-              // subHeader
-              // subHeaderComponent={my search field}
-            /> : <p className="text-center text-danger text-capitalize">Please select group</p>}
+            {selectedGroup ? (
+              <DataTable
+                selectableRows
+                onSelectedRowsChange={handleSelectedRows}
+                clearSelectedRows={clearRows}
+                columns={columns}
+                data={showMembers ? filteredData.filter((member) => !groupMembers.some((gm) => gm.user_id == member.id)) : filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
+                // data={filteredData.filter((member) => groupMembers.some((gm) => gm.user_id == member.id))}
+                progressPending={loader}
+                pagination
+                highlightOnHover
+                pointerOnHover
+                paginationPerPage={5}
+                paginationRowsPerPageOptions={[5, 10, 15, 20]}
+                noDataComponent={!loader && <div className="text-danger">No members found. Please try a different search or add members.</div>}
+                // subHeader
+                // subHeaderComponent={my search field}
+              />
+            ) : (
+              <p className="text-center text-danger text-capitalize">Please select group</p>
+            )}
             <hr />
             <div className="d-flex justify-content-between">
               <div className="d-flex gap-2">
-                {group?.id || selectedGroup ? (
-                  <button
-                    className="btn btn-sm btn-c-accent"
-                    onClick={() => {
-                      setinviteModal(true);
-                    }}
-                  >
-                    Send Invite Link
-                  </button>
-                ) : (
-                  <button className="btn btn-sm btn-c-accent disabled">Send Invite Link</button>
+                {auth?.permissions?.generate_group_invite_link && (
+                  <>
+                    {group?.id || selectedGroup ? (
+                      <button
+                        className="btn btn-sm btn-c-accent"
+                        onClick={() => {
+                          setinviteModal(true);
+                        }}
+                      >
+                        Send Invite Link
+                      </button>
+                    ) : (
+                      <button className="btn btn-sm btn-c-accent disabled">Send Invite Link</button>
+                    )}
+                  </>
                 )}
-                {group?.id || selectedGroup ? (
-                  <button
-                    className="btn btn-sm btn-c-accent2"
-                    onClick={() => {
-                      setcodeModal(true);
-                    }}
-                  >
-                    Send Code
-                  </button>
-                ) : (
-                  <button className="btn btn-sm btn-c-accent2 disabled">Send Code</button>
+                {auth?.permissions?.generate_group_invite_code && (
+                  <>
+                    {group?.id || selectedGroup ? (
+                      <button
+                        className="btn btn-sm btn-c-accent2"
+                        onClick={() => {
+                          setcodeModal(true);
+                        }}
+                      >
+                        Send Code
+                      </button>
+                    ) : (
+                      <button className="btn btn-sm btn-c-accent2 disabled">Send Code</button>
+                    )}
+                  </>
                 )}
               </div>
               {group?.id || selectedGroup

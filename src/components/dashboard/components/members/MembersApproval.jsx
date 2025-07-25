@@ -6,6 +6,8 @@ import DataTable from "react-data-table-component";
 import Loader from "../../../Loader";
 import AddMemberToGroup from "../group/AddMemberToGroup";
 import { boolean } from "yup";
+import { ToastContainer } from "react-toastify";
+import { toastify } from "../../../../assets/js/custom";
 
 const MembersApproval = ({ title, group_id }) => {
   const { setchildTitle, auth } = useOutletContext();
@@ -140,6 +142,7 @@ const MembersApproval = ({ title, group_id }) => {
     let url = api_url + `/groups/members/update/status`;
     let singleData = { id, status };
     let bulkData = selectedData.map((i) => i.id);
+
     bulkData = bulkData.map((i) => {
       return {
         id: i,
@@ -158,7 +161,10 @@ const MembersApproval = ({ title, group_id }) => {
         },
       });
       if (response.data.success) {
-        window.location.reload();
+        toastify(`Member ${status == 1 ? "Approved" : "Rejected"} Successfully`, "bg-success");
+        setTimeout(() => {
+          window.location.reload();
+        }, 2000);
       }
     } catch (error) {}
   };
@@ -206,6 +212,7 @@ const MembersApproval = ({ title, group_id }) => {
         noDataComponent={!loader && <div className="text-danger">No members found. Please try a different search or add members.</div>}
       />
       {addMemberToGroupModal && <AddMemberToGroup open={addMemberToGroupModal} setopen={setaddMemberToGroupModal} auth={auth} member={selectedMember} />}
+      <ToastContainer />
     </div>
   );
 };

@@ -61,6 +61,18 @@ body {
           border-radius: 7px;
           transition: 0.3s;
 
+          &.inner {
+            background: transparent;
+            /* border: 1px solid var(--accent); */
+            color: white;
+            /* margin: 0 0 10px 10px; */
+            /* width: calc(100% - 10px); */
+            &:hover {
+              background: var(--accent);
+              color: var(--body);
+            }
+          }
+
           &:hover {
             background: var(--gradient);
             /* transition: 0.3s; */
@@ -108,8 +120,6 @@ body {
       }
     }
 
-   
-
     .groupCard {
       & .action {
         display: none;
@@ -138,10 +148,71 @@ body {
       }
     }
 
-    .rmdp-input{
+    .rmdp-input {
       padding: 15px 5px;
       width: 250px;
       text-align: center;
+    }
+
+    .permissionUl {
+      max-height: 700px;
+      overflow-y: scroll;
+    }
+
+    .commentsUl {
+      max-height: 335px;
+      overflow-y: scroll;
+    }
+  }
+}
+
+.notification-wrap {
+  & i {
+    cursor: pointer;
+  }
+  & .notification-box {
+    position: absolute;
+    width: 250px;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 37px;
+    z-index: 9999999;
+
+    &::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      background: #ffffff;
+      position: absolute;
+      top: 0px;
+      rotate: 45deg;
+      left: 49%;
+      transform: translateX(-50%);
+    }
+  }
+  & i.bellNoti::after {
+    width: 7px;
+    height: 7px;
+    content: "";
+    background: var(--primary);
+    position: absolute;
+    top: -1px;
+    right: 0px;
+    border-radius: 50%;
+  }
+}
+
+.leaflet-bottom.leaflet-right {
+  display: none;
+}
+
+[hov] {
+  & [item] {
+    display: none;
+  }
+  &:hover {
+    & [item] {
+      display: block;
     }
   }
 }

@@ -11,13 +11,16 @@ import { api_url } from "../../Data";
 import axios from "axios";
 
 const Layout = () => {
+  const getCookies = () => {};
   const user = Cookies.get("user") ? JSON.parse(Cookies.get("user")) : "";
   const organization = Cookies.get("organization") ? JSON.parse(Cookies.get("organization")) : "";
+  const permissions = Cookies.get("permissions") ? JSON.parse(Cookies.get("permissions")) : "";
   const token = Cookies.get("token") ? Cookies.get("token") : "";
   const [auth, setauth] = useState({
     user,
     organization,
     token,
+    permissions,
   });
 
   const getGroupsByMemberId = async () => {
@@ -61,7 +64,7 @@ const Layout = () => {
         <div className="db">
           <div className="parent-wrap">
             <div className="layout">
-              <Sidebar />
+              <Sidebar auth={auth} />
               <div className="main p-3">
                 <Top auth={auth} title={childTitle} />
                 <div className="content pt-3">

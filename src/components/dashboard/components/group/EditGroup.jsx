@@ -17,7 +17,10 @@ import MembersApproval from "../members/MembersApproval";
 const EditGroup = ({ title }) => {
   const { setchildTitle, auth } = useOutletContext();
   const getState = useLocation()?.state || "";
-  const group = getState?.group || "";
+  // let group = getState?.group || "";
+  const getGroupFromLocalStorage = localStorage.getItem("group");
+  const [group, setgroup] = useState(getGroupFromLocalStorage ? JSON.parse(getGroupFromLocalStorage) : getState?.group);
+  
   const [bannerPreview, setbannerPreview] = useState(group?.banner);
   const [dpPreview, setdpPreview] = useState(group?.avatar);
   const [loader, setloader] = useState(true);
@@ -92,8 +95,10 @@ const EditGroup = ({ title }) => {
         });
 
         if (response.data.success) {
-          toastify("Group created successfully", "bg-success");
-          formik.resetForm();
+          toastify("Group updated successfully", "bg-success");
+          localStorage.setItem("group", JSON.stringify(response.data?.data));
+          setgroup(JSON.stringify(response.data?.data));
+          // formik.resetForm();
         }
       } catch (error) {
         toastify("Something went wrong.", "bg-danger");
@@ -261,7 +266,7 @@ const EditGroup = ({ title }) => {
           </label>
         </div>
         <div className="row">
-          <div className="col-md-8">
+          <div className="col-md-7">
             <div className="row">
               <div className="col-md-2 p-3">
                 <label htmlFor="dpImage" uploadtext="Upload Avatar" className="image-wrap w-100 aspect-ratio-1 border-radius-10 overflow-hidden border border-c-primary shadow mb-3 uploadImage">
@@ -288,41 +293,51 @@ const EditGroup = ({ title }) => {
                   <label>Description:</label>
                   <textarea name="description" className="form-control" rows={5} value={formik.values.description} onChange={formik.handleChange}></textarea>
                 </div>
-                <div className="mb-3 d-flex align-items-center gap-2">
-                  Status: <Toggle field={"status"} formik={formik} />
-                </div>
-                <div className="text-end">
-                  <input type="submit" className="btn btn-c-primary" value={"Update"} />
-                </div>
+                {auth?.permissions?.edit_group && (
+                  <>
+                    <div className="mb-3 d-flex align-items-center gap-2">
+                      Status: <Toggle field={"status"} formik={formik} />
+                    </div>
+                    <div className="text-end">
+                      <input type="submit" className="btn btn-c-primary" value={"Update"} />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
-          <div className="col-md-4">
+          <div className="col-md-5">
             <div className="card text-center p-4 shadow">
               <h2 className="">{updatedCode || group.code || ""}</h2>
               <div className="d-flex align-items-end justify-content-between">
-                <button type="button" className="btn btn-c-accent2 btn-sm" onClick={resetCode}>
-                  Reset Code
-                </button>
+                {auth?.permissions?.reset_group_code && (
+                  <button type="button" className="btn btn-c-accent2 btn-sm" onClick={resetCode}>
+                    Reset Code
+                  </button>
+                )}
                 <div className="d-flex gap-2 justify-content-center mt-2">
-                  <button
-                    type="button"
-                    className="btn btn-c-accent btn-sm"
-                    onClick={() => {
-                      setinviteModal(true);
-                    }}
-                  >
-                    Send Invite Link
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-c-accent btn-sm"
-                    onClick={() => {
-                      setcodeModal(true);
-                    }}
-                  >
-                    Send Code
-                  </button>
+                  {auth?.permissions?.generate_group_invite_link && (
+                    <button
+                      type="button"
+                      className="btn btn-c-accent btn-sm"
+                      onClick={() => {
+                        setinviteModal(true);
+                      }}
+                    >
+                      Send Invite Link
+                    </button>
+                  )}
+                  {auth?.permissions?.generate_group_invite_code && (
+                    <button
+                      type="button"
+                      className="btn btn-c-accent btn-sm"
+                      onClick={() => {
+                        setcodeModal(true);
+                      }}
+                    >
+                      Send Code
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -330,34 +345,38 @@ const EditGroup = ({ title }) => {
             <div className="card p-4 shadow my-3">
               <div className="d-flex justify-content-between align-items-center">
                 <h5 className="m-0">Members</h5>
-                {groupMembers.filter((i) => i.status == 0 || i.status == 2).length > 0 && <button
-                  type="button"
-                  className="btn btn-sm btn-c-primary"
-                  onClick={() => {
-                    setrequestModal(true);
-                  }}
-                >
-                  Requests <span className="px-2 rounded fw-bold bg-white text-c-primary">{groupMembers.filter((i) => i.status == 0 || i.status == 2).length}</span>
-                </button>}
+                {groupMembers.filter((i) => i.status == 0 || i.status == 2).length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-c-primary"
+                    onClick={() => {
+                      setrequestModal(true);
+                    }}
+                  >
+                    Requests <span className="px-2 rounded fw-bold bg-white text-c-primary">{groupMembers.filter((i) => i.status == 0 || i.status == 2).length}</span>
+                  </button>
+                )}
               </div>
               <hr />
               <div className="row">
                 {groupMembers &&
-                  groupMembers.filter(i=>i.status == 1).map((member, index) => {
-                    return (
-                      <div className="col-2 p-1" key={index}>
-                        <img
-                          src={member?.user?.image || "/assets/media/avatar.webp"}
-                          onClick={() => {
-                            setmemberDetailModal(true);
-                            setselectedMember(member);
-                          }}
-                          className="img-fluid w-100 aspect-ratio-1 rounded-circle cursor-pointer shadow border border-c-primary hover-scale"
-                          alt="member image"
-                        />
-                      </div>
-                    );
-                  })}
+                  groupMembers
+                    .filter((i) => i.status == 1)
+                    .map((member, index) => {
+                      return (
+                        <div className="col-2 p-1" key={index}>
+                          <img
+                            src={member?.user?.image || "/assets/media/avatar.webp"}
+                            onClick={() => {
+                              setmemberDetailModal(true);
+                              setselectedMember(member);
+                            }}
+                            className="img-fluid w-100 aspect-ratio-1 rounded-circle cursor-pointer shadow border border-c-primary hover-scale"
+                            alt="member image"
+                          />
+                        </div>
+                      );
+                    })}
               </div>
             </div>
           </div>
@@ -381,21 +400,33 @@ const EditGroup = ({ title }) => {
               <p className="fs-12 mb-1">Email: {selectedMember?.user?.email}</p>
               <p className="fs-12 m-0">Phone: {selectedMember?.user?.phone}</p>
               <div className="d-flex justify-content-end gap-1 mt-4">
-                {(userGroup?.is_admin && auth.user?.is_admin) || userGroup?.user_id != selectedMember?.user_id ? (
-                  <button className={`btn btn-danger btn-sm fs-12`} disabled={loader && true} onClick={removeMember}>
-                    Remove Member
-                  </button>
-                ) : (
-                  ""
+                {auth?.permissions?.remove_member_from_group && (
+                  <>
+                    {(userGroup?.is_admin && auth.user?.is_admin) || userGroup?.user_id != selectedMember?.user_id ? (
+                      <button className={`btn btn-danger btn-sm fs-12`} disabled={loader && true} onClick={removeMember}>
+                        Remove Member
+                      </button>
+                    ) : (
+                      ""
+                    )}
+                  </>
                 )}
                 {selectedMember?.is_admin ? (
-                  <button className={`btn btn-c-primary btn-sm fs-12`} disabled={loader && true} onClick={removeAdmin}>
-                    Remove Admin
-                  </button>
+                  <>
+                    {auth?.permissions?.remove_group_member_admin && (
+                      <button className={`btn btn-c-primary btn-sm fs-12`} disabled={loader && true} onClick={removeAdmin}>
+                        Remove Admin
+                      </button>
+                    )}
+                  </>
                 ) : (
-                  <button className={`btn btn-c-accent2 btn-sm fs-12`} disabled={loader && true} onClick={makeAdmin}>
-                    Make Admin
-                  </button>
+                  <>
+                    {auth?.permissions?.make_group_member_admin && (
+                      <button className={`btn btn-c-accent2 btn-sm fs-12`} disabled={loader && true} onClick={makeAdmin}>
+                        Make Admin
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>

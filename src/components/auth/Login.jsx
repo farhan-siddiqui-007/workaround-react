@@ -11,17 +11,18 @@ import ForgotPassword from "./ForgotPassword";
 import FieldError from "../partials/FieldError";
 import Submit_Button from "../partials/Submit_Button";
 import Loader from "../Loader";
-import { toastify } from "../../assets/js/custom";
+import { getPermissions, toastify } from "../../assets/js/custom";
 import { ToastContainer } from "react-toastify";
+import { onForegroundMessage, requestNotificationPermission } from "../../assets/js/firebase";
 
-const Login = () => {
+const Login = ({ setPermissions }) => {
   const [errorMessage, seterrorMessage] = useState("");
   const [loader, setloader] = useState(false);
   const navigate = useNavigate();
 
   const loginInitialValues = {
-    email: "sameer.siddiqui@ossols.com", //"asdxxsadd@mail.com",
-    password: "Pa$$w0rd!", //"123",
+    email:  "jcgrigg66@gmail.com",
+    password: "", //"123",
   };
 
   const formik = useFormik({
@@ -51,6 +52,32 @@ const Login = () => {
           Cookies.set("token", response.data.success.token);
           Cookies.set("organization", JSON.stringify(response.data.success.organization));
 
+          await getPermissions(response.data.success.token, response.data.success.permissions, setPermissions);
+          // Request Notification Permission and Get FCM Token
+          const getToken = async () => {
+            try {
+              const token = await requestNotificationPermission();
+              const url = api_url + `/notifications/update-fcm-token-desktop`;
+              const res = await axios.post(
+                url,
+                { fcmtoken: token },
+                {
+                  headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    Authorization: `Bearer ${response.data.success.token}`,
+                  },
+                }
+              );
+            } catch (error) {
+              console.error("Error retrieving FCM token:", error);
+            }
+          };
+
+          getToken();
+
+          // Listen for foreground messages
+          // onForegroundMessage();
+
           navigate("/");
         }
       } catch (error) {
@@ -76,6 +103,24 @@ const Login = () => {
     },
   });
 
+  // const getPermissions = async (token, permissions) => {
+  //   let url = `${api_url}/permissions`;
+  //   try {
+  //     const response = await axios.get(url, {
+  //       headers: {
+  //         "Content-Type": "application/x-www-form-urlencoded",
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //     });
+  //     const res = response.data;
+  //     const result = res.data.reduce((acc, permission) => {
+  //       acc[permission.name] = permissions.includes(permission.name);
+  //       return acc;
+  //     }, {});
+  //     setPermissions(result)
+  //     Cookies.set("permissions", JSON.stringify(result));
+  //   } catch (error) {}
+  // };
   return (
     <div className="side-layout">
       {loader && <Loader />}

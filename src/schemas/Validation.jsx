@@ -19,7 +19,7 @@ export const registerForm = Yup.object({
     .required("zip is required"),
   email: Yup.string().email("Invalid email address").required("Email is required"),
   phoneNumber: phoneVal,
-  website: Yup.string().url("Invalid website URL").notRequired(), // Optional field
+  website: Yup.string().url("Invalid website URL").required('Website is required'), // Optional field
   personName: Yup.string().required("Organization Name is required"),
   person_email: Yup.string().email("Invalid email address").required("Email is required"),
   person_phoneNumber: phoneVal,
@@ -101,4 +101,13 @@ export const editMember = Yup.object({
   name: Yup.string().required("Name is required"),
   email: Yup.string().email("Invalid email address").required("Email is required"),
   phone: phoneVal,
+});
+export const bugReport = Yup.object({
+  subject: Yup.string().required("Subject is required"),
+  bug: Yup.string().required("Bug details are required"),
+});
+export const customPackage = Yup.object({
+  name: Yup.string().required("Name is required"),
+  email: Yup.string().email("Invalid email address").required("Email is required"),
+  message: Yup.string().required("Plan details are required"),
 });

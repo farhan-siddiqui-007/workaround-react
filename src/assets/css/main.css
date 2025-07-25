@@ -67,3 +67,41 @@
   overflow-y: scroll;
 }
 
+.csv-output {
+  max-height: 80vh;
+  overflow-y: auto;
+  & thead,
+  th {
+    position: sticky;
+    z-index: 1000;
+    top: 0;
+  }
+  & tbody tr {
+    & td {
+      padding: 30px 5px;
+    }
+    position: relative;
+    transition: 0.2s;
+    &:hover {
+      &::after {
+        content: attr(data-error);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: #ffffffab;
+        backdrop-filter: blur(3px);
+        color: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        box-sizing: border-box;
+        transition: 0.2s;
+        z-index: 1;
+        white-space: pre;
+      }
+    }
+  }
+}

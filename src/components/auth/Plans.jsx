@@ -8,12 +8,21 @@ import Loader from "../Loader";
 import { useLocation, useNavigate } from "react-router-dom";
 import { logout, toastify } from "../../assets/js/custom";
 import { ToastContainer } from "react-toastify";
+import Modal from "react-responsive-modal";
+import { useFormik } from "formik";
+import Submit_Button from "../partials/Submit_Button";
+import FieldError from "../partials/FieldError";
+import { customPackage } from "../../schemas/Validation";
 
 const stripePromise = loadStripe("pk_test_FbRFQJmunD8jvALuoekvh68Y");
 
 const Plans = ({ auth, token, register }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [open, setopen] = useState(false);
+  const [requestSubmitted, setrequestSubmitted] = useState(false);
+  const [btnLoader, setbtnLoader] = useState(false);
+
   const getState = location.state || "";
   const regtoken = getState?.token || "";
   useEffect(() => {
@@ -160,6 +169,35 @@ const Plans = ({ auth, token, register }) => {
     );
   };
 
+  const initials = { name: auth?.user?.name, email: auth?.user?.email, message: "" };
+  const cFormik = useFormik({
+    initialValues: initials,
+    validationSchema: customPackage,
+    onSubmit: async (values) => {
+      setbtnLoader(true);
+      let data = {
+        name: values.name,
+        email: values.email,
+        message: values.message,
+      };
+
+      let url = api_url + "/contact/sales";
+      try {
+        const response = await axios.post(url, data, {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+        });
+        if (response.data.success) {
+          setrequestSubmitted(true);
+          cFormik.resetForm();
+          setbtnLoader(false);
+          // setopen(false);
+        }
+      } catch (error) {}
+    },
+  });
+
   return (
     <div className="">
       <div className="side-layout">
@@ -180,7 +218,7 @@ const Plans = ({ auth, token, register }) => {
           )}
           <div className={`d-flex align-items-center py-3 position-relative h-100 overflow-y-scroll ${register ? "col-md-12" : "col-md-9"}`}>
             {loader && <Loader />}
-            <div className="container">
+            <div className="container_">
               {/* <form> */}
               <div className="row">
                 <div className={`row ${selectedPlan ? "col-md-4" : "p-0"}`}>
@@ -208,18 +246,31 @@ const Plans = ({ auth, token, register }) => {
 
                   {plans
                     .filter((item) => item.plan_type == "plan" && item.status == "active")
-                    .sort((a, b) => a.amount - b.amount)
+                    .sort((a, b) => {
+                      if (a.amount == 0) return 1; // Agar `a.amount` 0 hai, toh `a` ko last me bhej do
+                      if (b.amount == 0) return -1; // Agar `b.amount` 0 hai, toh `b` ko last me bhej do
+                      return a.amount - b.amount; // Baaki plans ko normal ascending order me rakho
+                    })
                     .map((plan) => {
                       let features = JSON.parse(plan.details).marketing_features;
 
                       return (
-                        <div className={`showScroll animate__animated animate__fadeInUp ${selectedPlan ? (selectedPlan.plan_product_id == plan.plan_product_id ? "col-12" : "d-none") : "col-md-4"}`} key={plan.id}>
-                          <div className={`card p-4 shadow ${selectedPlan.plan_product_id == plan.plan_product_id ? "bg-c-gradient1" : "bg-c-gradient"} text-white mt-4 border-radius-30`}>
-                            <h6 className="fw-bold ">{plan.name}</h6>
-                            <h2 className=" fw-bold">
-                              <span className="fs-1 text-c-primary">$</span>
-                              <span className="price fs-1">{billingType == "monthly" ? plan.amount : plan.amount * 12}/-</span>
-                            </h2>
+                        <div className={`showScroll p-1 animate__animated animate__fadeInUp ${selectedPlan ? (selectedPlan.plan_product_id == plan.plan_product_id ? "col-12" : "d-none") : "col-md-4"}`} key={plan.id}>
+                          <div className={`card h-100 p-3 shadow ${selectedPlan.plan_product_id == plan.plan_product_id ? "bg-c-gradient1" : "bg-c-gradient mt-4"} text-white  border-radius-30`}>
+                            <h6 className="fw-bold ">
+                              {plan.name}
+                              {plan.amount == 0 && " (CUSTOM)"}
+                            </h6>
+                            {plan.amount > 0 ? (
+                              <h2 className=" fw-bold">
+                                <span className="fs-1 text-c-primary">$</span>
+                                <span className="price fs-1">{billingType == "monthly" ? plan.amount : plan.amount * 12}/-</span>
+                              </h2>
+                            ) : (
+                              <h3 className="fw-bold my-2">
+                                <span className="text-c-secondary">Price</span> on Request
+                              </h3>
+                            )}
                             <p className="small text-capitalize">
                               <span className="text-uppercase">{plan.currency}</span>/{billingType}
                             </p>
@@ -233,39 +284,53 @@ const Plans = ({ auth, token, register }) => {
                                   );
                                 })}
                             </ul>
-                            {auth?.organization && auth.organization?.plan_id ? (
-                              auth.organization?.plan_id == plan.plan_product_id ? (
-                                <>
-                                  <p className="btn border-white text-white m-0 mt-3">Current Plan</p>
-                                </>
-                              ) : (
-                                <>
-                                  <button
-                                    className={`btn btn-light mt-3 ${selectedPlan.plan_product_id == plan.plan_product_id ? "disabled" : ""}`}
-                                    onClick={() => {
-                                      setselectedPlan(plan);
-                                      setshowCheckout(true);
-                                      setTotalPrice(plan.amount);
-                                    }}
-                                    type="button"
-                                  >
-                                    {selectedPlan.plan_product_id == plan.plan_product_id ? "Selected" : "Upgrade Plan"}
-                                  </button>
-                                </>
-                              )
+                            {plan.amount == 0 ? (
+                              <button
+                                className={`btn btn-light mt-3 ${selectedPlan.plan_product_id == plan.plan_product_id ? "disabled" : ""}`}
+                                onClick={() => {
+                                  setopen(true);
+                                }}
+                                type="button"
+                              >
+                                {requestSubmitted ? "Requested" : "Contact Us"}
+                              </button>
                             ) : (
                               <>
-                                <button
-                                  className={`btn btn-light mt-3 ${selectedPlan.plan_product_id == plan.plan_product_id ? "disabled" : ""}`}
-                                  onClick={() => {
-                                    setselectedPlan(plan);
-                                    setshowCheckout(true);
-                                    setTotalPrice(plan.amount);
-                                  }}
-                                  type="button"
-                                >
-                                  {selectedPlan.plan_product_id == plan.plan_product_id ? "Selected" : "Buy Now"}
-                                </button>
+                                {auth?.organization && auth.organization?.plan_id ? (
+                                  auth.organization?.plan_id == plan.plan_product_id ? (
+                                    <>
+                                      <p className="btn border-white text-white m-0 mt-3">Current Plan</p>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        className={`btn btn-light mt-3 ${selectedPlan.plan_product_id == plan.plan_product_id ? "disabled" : ""}`}
+                                        onClick={() => {
+                                          setselectedPlan(plan);
+                                          setshowCheckout(true);
+                                          setTotalPrice(plan.amount);
+                                        }}
+                                        type="button"
+                                      >
+                                        {selectedPlan.plan_product_id == plan.plan_product_id ? "Selected" : "Upgrade Plan"}
+                                      </button>
+                                    </>
+                                  )
+                                ) : (
+                                  <>
+                                    <button
+                                      className={`btn btn-light mt-3 ${selectedPlan.plan_product_id == plan.plan_product_id ? "disabled" : ""}`}
+                                      onClick={() => {
+                                        setselectedPlan(plan);
+                                        setshowCheckout(true);
+                                        setTotalPrice(plan.amount);
+                                      }}
+                                      type="button"
+                                    >
+                                      {selectedPlan.plan_product_id == plan.plan_product_id ? "Selected" : "Buy Now"}
+                                    </button>
+                                  </>
+                                )}
                               </>
                             )}
                           </div>
@@ -289,30 +354,9 @@ const Plans = ({ auth, token, register }) => {
                 <div className="col-md-8">
                   {showCheckout && (
                     <div className="row align-items-start showScroll">
-                      <div className="col-md-12 py-3">
+                      <div className="col-md-12 mx-auto py-3">
                         <h4 className="fw-bold fs-5">Add Ons</h4>
-                        {/* <ul className="list-unstyled m-0 addonFeatures pe-1">
-                              {plans
-                                .filter((item) => item.plan_type == "Add-On" || (item.plan_type == "Add On" && item.status == "active"))
-                                .map((addon, index) => {
-                                  return (
-                                    <li
-                                      onChange={() => {
-                                        handleCheckboxChange(addon);
-                                      }}
-                                      key={index}
-                                      className="justify-content-between d-flex align-items-center bg-c-gradient text-white p-2 py-2 border-radius-10 mt-1"
-                                    >
-                                      <span>
-                                        <input type="checkbox" className="form-check-input" />
-                                        <span className="fs-12 ms-1">{addon.name}</span>
-                                      </span>
-                                      <span className="fs-14 fw-bold">${addon.amount}</span>
-                                    </li>
-                                  );
-                                })}
-                            </ul> */}
-                        <ul className="list-unstyled row addonFeatures pe-1">
+                        <ul className="list-unstyled row addonFeatures">
                           {plans
                             .filter((item) => item.plan_type == "Add-On" || (item.plan_type == "Add On" && item.status == "active"))
                             .map((addon, index) => {
@@ -322,10 +366,10 @@ const Plans = ({ auth, token, register }) => {
                                     handleCheckboxChange(addon);
                                   }}
                                   key={index}
-                                  className="col-md-4 mt-2 p-1 animate__animated animate__flipInY"
+                                  className="col-md-4 mt-2  animate__animated animate__fadeIn"
                                 >
                                   <input type="checkbox" id={`addon-${index}`} className="addon-checkbox" hidden />
-                                  <label htmlFor={`addon-${index}`} className="p-1 py-4 border-radius-10 text-white h-100 w-100">
+                                  <label htmlFor={`addon-${index}`} className=" py-4 border-radius-10 text-white h-100 w-100">
                                     <span className="fs-12 text-center d-block">{addon.name}</span>
                                     <span className="fs-2 text-center d-block fw-bold">${addon.amount}</span>
                                   </label>
@@ -350,6 +394,46 @@ const Plans = ({ auth, token, register }) => {
           </div>
         </div>
       </div>
+      <Modal
+        open={open}
+        onClose={() => {
+          setopen(false);
+        }}
+        center
+        classNames={{ overlay: "", modal: "col-md-6 border-radius-10" }}
+      >
+        <div className="card p-3 border-0">
+          {requestSubmitted ? (
+            <div className="text-center">
+              <p>Your request has been submitted, We will get back to you soon.</p>
+              <button className="btn bg-c-gradient text-white w-fit" onClick={logout}>
+                Logout
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={cFormik.handleSubmit}>
+              <div className="wrap mb-3">
+                <label htmlFor="name">Name:</label>
+                <input type="text" className="form-control" name="name" value={cFormik.values.name} onChange={cFormik.handleChange} />
+                <FieldError field={"name"} formik={cFormik} />
+              </div>
+              <div className="wrap mb-3">
+                <label htmlFor="email">Email:</label>
+                <input type="email" className="form-control" name="email" value={cFormik.values.email} onChange={cFormik.handleChange} />
+                <FieldError field={"email"} formik={cFormik} />
+              </div>
+              <div className="wrap mb-3">
+                <label htmlFor="message">Plan Details:</label>
+                <textarea name="message" className="form-control" rows={6} value={cFormik.values.message} onChange={cFormik.handleChange}></textarea>
+                <FieldError field={"message"} formik={cFormik} />
+              </div>
+              <div className="text-center">
+                <Submit_Button text={"Submit"} classes={"btn btn-c-primary"} btnLoader={btnLoader} />
+              </div>
+            </form>
+          )}
+        </div>
+      </Modal>
       <ToastContainer />
     </div>
   );

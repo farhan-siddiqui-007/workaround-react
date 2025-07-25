@@ -5,14 +5,14 @@ import ForgotPassword from "../components/auth/ForgotPassword";
 import RegisterIndividual from "../components/auth/RegisterIndividual";
 import RegisterOrganization from "../components/auth/RegisterOrganization";
 
-export const authRoute = (Route) => {
+export const authRoute = (Route,setPermissions) => {
   return (
     <>
       <Route
         path="/login"
         element={
           <RedirectRoute>
-            <Login />
+            <Login setPermissions={setPermissions} />
           </RedirectRoute>
         }
       />
@@ -36,7 +36,7 @@ export const authRoute = (Route) => {
         path="/register/organization"
         element={
           <RedirectRoute>
-            <RegisterOrganization />
+            <RegisterOrganization setPermissions={setPermissions}  />
           </RedirectRoute>
         }
       />

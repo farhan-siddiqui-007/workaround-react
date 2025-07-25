@@ -30,7 +30,7 @@ const SendCode = ({ auth, isOpen, setisOpen, group }) => {
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
+    if (e.key === "Enter" || e.key === "," || e.key === "Tab" || e.code == "Space") {
       e.preventDefault(); // Prevent default behavior of Enter key
       addEmail();
     }
@@ -107,7 +107,7 @@ const SendCode = ({ auth, isOpen, setisOpen, group }) => {
       >
         <div className="card border-0">
           <h6>Enter Emails</h6>
-          <input type="email" className="form-control my-2 fs-12" value={inputValue} onChange={handleInputChange} onKeyDown={handleKeyPress} placeholder="Enter email and press comma, tab, or enter" />
+          <input type="email" className="form-control my-2 fs-12" value={inputValue} onChange={handleInputChange} onKeyDown={handleKeyPress} placeholder="Enter emails" />
           <div className="email-labels mb-2">
             {emails &&
               emails.map((email, index) => (
@@ -117,6 +117,7 @@ const SendCode = ({ auth, isOpen, setisOpen, group }) => {
               ))}
           </div>
           <div className="text-center">
+            <p className="fs-12 text-muted">Enter email and press comma, tab, or enter</p>
             {error && <div className="text-danger small mb-2">{error}</div>}
             <button onClick={sendEmails} className={`btn btn-c-primary ${btnDisabled ? "disabled" : ""}`} disabled={emails?.length == 0 && true}>
               Send Code

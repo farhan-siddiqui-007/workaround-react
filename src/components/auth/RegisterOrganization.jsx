@@ -11,11 +11,11 @@ import Loader from "../Loader";
 import { useNavigate } from "react-router-dom";
 import FieldError from "../partials/FieldError";
 import SideLayout from "./SideLayout";
-import { toastify } from "../../assets/js/custom";
+import { getPermissions, toastify } from "../../assets/js/custom";
 import { ToastContainer } from "react-toastify";
 import Submit_Button from "../partials/Submit_Button";
 
-const RegisterOrganization = () => {
+const RegisterOrganization = ({ setPermissions }) => {
   const [step, setstep] = useState(1);
   const [otp, setOtp] = useState("");
   const [matchOtp, setmatchOtp] = useState("");
@@ -105,13 +105,15 @@ const RegisterOrganization = () => {
           Cookies.set("organization", JSON.stringify(res.data.organization));
           Cookies.set("user", JSON.stringify(res.data.user));
           Cookies.set("token", res.data.token);
+          await getPermissions(res.data.token, res.data.permissions, setPermissions);
           navigate("/plans", { state: { token: res.data.token, user: res.data.user, organization: res.data.organization } });
         }
       } catch (error) {
         error = error.response.data;
-        if (error.errors.email) {
-          formik.errors.person_email = error.errors.email;
+        if (error?.errors?.email) {
+          formik.errors.person_email = error?.errors?.email;
         }
+        toastify(error?.message, "bg-danger");
       }
       setloader(false);
     },
@@ -260,7 +262,7 @@ const RegisterOrganization = () => {
                     <input className="form-control" type="text" name="website" value={formik.values.website} onChange={formik.handleChange} onBlur={formik.handleBlur} />
                     <FieldError field={"website"} formik={formik} />
                   </div>
-                  {!otpShow && <Submit_Button text={"Next"} classes={"btn btn-c-primary gt"} />}
+                  {!otpShow && <Submit_Button text={"Next"} type="submit" classes={"btn btn-c-primary gt"} />}
                 </div>
                 <div className="ps-0 col-md-6">
                   <h6 className="text-c-primary ps-0 col-md-10 text-capitalize">

@@ -8,6 +8,7 @@ import Loader from "../../../Loader";
 import { CSVLink } from "react-csv"; // Importing CSVLink for export functionality
 import DatePicker from "react-multi-date-picker";
 import { DateObject } from "react-multi-date-picker";
+import InvoiceDownloadButton from "./InvoiceDownloadButton";
 
 const PaymentHistory = ({ title }) => {
   const { setchildTitle, auth } = useOutletContext();
@@ -35,7 +36,7 @@ const PaymentHistory = ({ title }) => {
         }
       );
       let res = response.data?.data;
-      res = res.reverse()
+      res = res.reverse();
       setData(res);
       setFilteredData(res);
       setloader(false);
@@ -92,6 +93,11 @@ const PaymentHistory = ({ title }) => {
       name: "Date",
       center: "center",
       selector: (row) => formatDate(row.created_at),
+    },
+    {
+      name: "Invoice",
+      center: "center",
+      selector: (row) => <InvoiceDownloadButton invoiceData={row} />,
     },
   ];
 

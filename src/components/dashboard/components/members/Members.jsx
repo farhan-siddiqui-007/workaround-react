@@ -6,6 +6,7 @@ import DataTable from "react-data-table-component";
 import { deleteMember } from "../../../../assets/js/custom";
 import Loader from "../../../Loader";
 import AddMemberToGroup from "../group/AddMemberToGroup";
+import Select from "react-select";
 
 const Members = ({ title }) => {
   const { setchildTitle, auth } = useOutletContext();
@@ -15,6 +16,9 @@ const Members = ({ title }) => {
   const [search, setSearch] = useState("");
   const [addMemberToGroupModal, setaddMemberToGroupModal] = useState(false);
   const [selectedMember, setselectedMember] = useState("");
+  const [roles, setroles] = useState([]);
+  const [options, setoptions] = useState([]);
+  const [selectedRole, setselectedRole] = useState();
   const navigate = useNavigate();
   useEffect(() => {
     setchildTitle(title);
@@ -33,17 +37,45 @@ const Members = ({ title }) => {
           },
         }
       );
-      const removeAdmin = response.data?.data.filter((item) => item.is_admin == 0);
-      const removeLoggedInUser = removeAdmin.filter((item) => item.id != auth.user.id);
-      setData(removeLoggedInUser);
-      setFilteredData(removeLoggedInUser);
+      const data = response.data?.data;
+      const removeAdmin = data.filter((item) => item.is_admin == 0);
+      const removeLoggedInUser = data.filter((item) => item.id != auth.user.id);
+      setData(data);
+      setFilteredData(data);
+      setloader(false);
+    } catch (error) {}
+  };
+  const getRoles = async () => {
+    let url = `${api_url}/roles?organization_id=${auth?.organization?.id}`;
+    try {
+      const response = await axios.get(url, {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${auth.token}`,
+        },
+      });
+      const res = response.data;
+      setroles(res.data);
+      setoptions(
+        res.data.map((i) => {
+          // return {
+          //   value: i.id,
+          //   label: i.name,
+          // };
+          return <option value="{i.id}">{i.name}</option>;
+        })
+      );
       setloader(false);
     } catch (error) {}
   };
   useEffect(() => {
+    localStorage.removeItem("member")
     getMembers();
+    getRoles();
   }, []);
-
+  const handleRoleChange = (selectedOpt) => {
+    setselectedRole(selectedOpt);
+  };
   const handleSearch = (e) => {
     setSearch(e.target.value);
     if (e.target.value == "") {
@@ -73,6 +105,28 @@ const Members = ({ title }) => {
       selector: (row) => row.phone,
     },
     {
+      name: "Role",
+      // selector: (row) => <Select value={selectedRole} onChange={handleRoleChange} options={options} isMulti={false} placeholder={"Select Role"} className="w-100 setro" />,
+      selector: (row) => (
+        <select
+          className="form-select fs-12"
+          onChange={(e) => {
+            assignRole(row.id, e.target.value);
+          }}
+        >
+          <option>Select Role</option>
+          {roles &&
+            roles.map((role, index) => {
+              return (
+                <option key={index} selected={row.role_id == role.id ? true : false} value={role.id}>
+                  {role.name}
+                </option>
+              );
+            })}
+        </select>
+      ),
+    },
+    {
       name: "Action",
       center: "center",
       selector: (row) => (
@@ -82,34 +136,51 @@ const Members = ({ title }) => {
             <span className="slider round"></span>
           </label>
 
-          <button
-            className="btn aspect-ratio-1 btn-sm btn-info"
-            onClick={() => {
-              setselectedMember(row);
-              setaddMemberToGroupModal(true);
-            }}
-            data-bs-toggle="tooltip" title="Add to group"
-          >
-            <i className="fa-solid fa-plus"></i>
-          </button>
-          <button
-            className="btn aspect-ratio-1 btn-sm btn-success"
-            onClick={() => {
-              navigate("/member/edit", { state: { member: row } });
-            }}
-            data-bs-toggle="tooltip" title="Edit Member"
-          >
-            <i className="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button
-            className="btn aspect-ratio-1 btn-sm btn-danger"
-            onClick={() => {
-              deleteMember(row.id, auth.token);
-            }}
-            data-bs-toggle="tooltip" title="Delete Member"
-          >
-            <i className="fa-solid fa-trash"></i>
-          </button>
+          {auth?.permissions?.add_members_to_group && (
+            <button
+              className="btn aspect-ratio-1 btn-sm btn-info"
+              onClick={() => {
+                setselectedMember(row);
+                setaddMemberToGroupModal(true);
+              }}
+              data-bs-toggle="tooltip"
+              title="Add to group"
+            >
+              <i className="fa-solid fa-plus"></i>
+            </button>
+          )}
+          {auth?.permissions?.view_member && (
+            <button
+              className="btn aspect-ratio-1 btn-sm btn-success"
+              onClick={() => {
+                navigate("/member/edit", { state: { member: row } });
+              }}
+              data-bs-toggle="tooltip"
+              title="Edit Member"
+            >
+              <i className="fa-solid fa-pen-to-square"></i>
+            </button>
+          )}
+          {auth?.permissions?.delete_member && (
+            <>
+              {row.id == auth.user.id ? (
+                <button className="btn aspect-ratio-1 btn-sm btn-danger disabled" type="button" data-bs-toggle="tooltip" title="You cannot delete this member.">
+                  <i className="fa-solid fa-trash"></i>
+                </button>
+              ) : (
+                <button
+                  className="btn aspect-ratio-1 btn-sm btn-danger"
+                  onClick={() => {
+                    deleteMember(row.id, auth.token);
+                  }}
+                  data-bs-toggle="tooltip"
+                  title="Delete Member"
+                >
+                  <i className="fa-solid fa-trash"></i>
+                </button>
+              )}
+            </>
+          )}
         </div>
       ),
     },
@@ -128,16 +199,40 @@ const Members = ({ title }) => {
           },
         }
       );
-      console.log(response);
     } catch (error) {}
+  };
+
+  const assignRole = async (user_id, role_id) => {
+    setloader(true);
+    const url = api_url + `/user/assign-role`;
+    try {
+      const response = await axios.post(
+        url,
+        { user_id: user_id, role_id: role_id },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Bearer ${auth.token}`,
+          },
+        }
+      );
+      if (response.data.success) {
+        const updatedFiltered = filteredData.map((item) => (item.id == user_id ? { ...item, role_id: role_id } : item));
+        setFilteredData(updatedFiltered);
+        getMembers();
+      }
+    } catch (error) {}
+    setloader(false);
   };
   return (
     <div>
       {loader && <Loader />}
       <div className="d-flex justify-content-end">
-        <Link to={"/member/add"} className="btn btn-c-primary">
-          Add Member
-        </Link>
+        {auth?.permissions?.create_member && (
+          <Link to={"/member/add"} className="btn btn-c-primary">
+            Add Member
+          </Link>
+        )}
       </div>
       <hr />
       <DataTable

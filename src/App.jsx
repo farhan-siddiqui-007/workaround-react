@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./assets/css/main.css";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./components/dashboard/Dashboard";
@@ -13,21 +13,39 @@ import { authRoute } from "./routes/auth-route";
 import { groupRoute } from "./routes/group-route";
 import { memberRoutes } from "./routes/member-routes";
 import AddFirstGroup from "./components/dashboard/components/group/AddFirstGroup";
+import { roles_PermissionsRoutes } from "./routes/roles_permissions";
+import Unauthorized from "./components/dashboard/Unauthorized";
+import { archiveRoutes } from "./routes/archive-routes";
 
 const App = () => {
   const user = Cookies.get("user") ? JSON.parse(Cookies.get("user")) : "";
   const organization = Cookies.get("organization") ? JSON.parse(Cookies.get("organization")) : "";
   const token = Cookies.get("token") ? Cookies.get("token") : "";
+  // const permissions = Cookies.get("permissions") ? JSON.parse(Cookies.get("permissions")) : "";
+
   const auth = {
     user,
     organization,
     token,
   };
+
+  const [permissions, setPermissions] = useState();
+
+  // Function to manually update permissions when login is successful
+  const updatePermissions = () => {
+    const updatedPermissions = Cookies.get("permissions") ? JSON.parse(Cookies.get("permissions")) : "";
+    setPermissions(updatedPermissions);
+  };
+
+  useEffect(() => {
+      updatePermissions();
+  }, []);
+
   return (
     <div>
       <Router basename="/">
         <Routes>
-          {authRoute(Route)}
+          {authRoute(Route, setPermissions)}
           <Route
             path="/add-group"
             element={
@@ -37,7 +55,7 @@ const App = () => {
             }
           />
 
-          <Route path="/" element={<Layout auth={auth} token={token} />}>
+          <Route path="/" element={<Layout />}>
             <Route
               path="/"
               element={
@@ -55,9 +73,11 @@ const App = () => {
               }
             />
 
-            {organizationRoute(Route)}
-            {groupRoute(Route)}
-            {memberRoutes(Route)}
+            {organizationRoute(Route, permissions)}
+            {groupRoute(Route, permissions)}
+            {memberRoutes(Route, permissions)}
+            {archiveRoutes(Route, permissions)}
+            {roles_PermissionsRoutes(Route, permissions)}
             <Route
               path="/profile"
               element={
@@ -75,6 +95,7 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+          <Route path="*" element={<Unauthorized />} />
         </Routes>
       </Router>
     </div>
