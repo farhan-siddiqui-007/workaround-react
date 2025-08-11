@@ -51,7 +51,7 @@ export const ProtectedRoute = ({ children }) => {
       setloader(true);
       const res = await getAllGroups(organization?.id);
       if (organization?.plan_id && res?.length == 0) {
-        setgroupRedirect(true);
+        // setgroupRedirect(true);
       }
       setloader(false);
     };

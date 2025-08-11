@@ -105,6 +105,46 @@ export const deleteGroup = (groupId, token) => {
   });
 };
 
+export const deleteMemberIndividual = (id, token) => {
+  Swal.fire({
+    title: "Are you sure you want to delete this member?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Delete",
+    confirmButtonColor: "#FF4040",
+    showLoaderOnConfirm: true,
+    preConfirm: async (login) => {
+      let url = api_url + "/individual/members/delete/" + id;
+      try {
+        const response = await axios.delete(
+          url,
+          {},
+          {
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        return response.data.success;
+      } catch (error) {
+        Swal.showValidationMessage(`
+          Request failed: ${error.response?.data?.message}
+        `);
+      }
+    },
+    allowOutsideClick: () => !Swal.isLoading(),
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire({
+        title: `Deleted`,
+        icon: "success",
+      }).then(() => {
+        window.location.href = "/members";
+      });
+    }
+  });
+};
 export const deleteMember = (id, token) => {
   Swal.fire({
     title: "Are you sure you want to delete this member?",

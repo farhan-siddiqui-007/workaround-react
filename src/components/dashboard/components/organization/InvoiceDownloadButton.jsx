@@ -60,7 +60,7 @@ const InvoiceDocument = ({ invoiceData }) => (
   </Document>
 );
 
-const InvoiceDownloadButton = ({ invoiceData }) => {
+const InvoiceDownloadButton = ({ invoiceData,isIndividual=false }) => {
   const [loading, setLoading] = useState(false);
 
   const handleDownload = async () => {
@@ -77,9 +77,16 @@ const InvoiceDownloadButton = ({ invoiceData }) => {
   };
 
   return (
-    <button onClick={handleDownload} className="btn btn-c-primary btn-sm">
-      {loading ? "Generating PDF..." : <span>Download Invoice</span>}
-    </button>
+   isIndividual ? 
+      <button
+       style={{fontSize:"0.8rem",}}
+       onClick={handleDownload} className="btn  bg-c-gradient1 text-white    btn-sm">
+        {loading ? "Generating PDF..." : <span>Download Invoice</span>}
+      </button>
+      :
+      <button onClick={handleDownload} className="btn btn-c-primary btn-sm">
+        {loading ? "Generating PDF..." : <span>Download Invoice</span>}
+      </button>
   );
 };
 

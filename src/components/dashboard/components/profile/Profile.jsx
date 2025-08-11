@@ -15,7 +15,8 @@ import { Modal } from "react-responsive-modal";
 
 const Profile = ({ title }) => {
   const { setchildTitle, auth } = useOutletContext();
-  let user = auth.user;
+  let user = auth?.user;
+  const isIndividual = Boolean(user?.is_individual);
   const [imagePreview, setImagePreview] = useState(user.image ? user.image : "/assets/media/avatar.webp");
   const [loader, setloader] = useState(false);
   const [otp, setotp] = useState("");
@@ -213,7 +214,7 @@ const Profile = ({ title }) => {
               </div>
               <div className="mb-3">
                 <p className="small mb-0">Email</p>
-                <div className="d-flex">
+                <div className="d-flex gap-2">
                   {/* <input type="email" className="form-control" name="email" value={formik_updateProfile.values.email} onChange={formik_updateProfile.handleChange} /> */}
                   <p className="form-control m-0">{user.email}</p>
                   {user.email_verified_at ? (
@@ -223,6 +224,11 @@ const Profile = ({ title }) => {
                       </p>
                     </>
                   ) : (
+                    isIndividual ?
+                    <button className="btn bg-c-gradient1 text-white border-0 py-2 px-4 rounded" type="button" onClick={emailVerification}>
+                      Verify
+                    </button>
+                    :
                     <button className="btn btn-c-accent2" type="button" onClick={emailVerification}>
                       Verify
                     </button>
@@ -236,7 +242,8 @@ const Profile = ({ title }) => {
                 <FieldError field="phone" formik={formik_updateProfile} />
               </div>
 
-              <Submit_Button text={"Update"} classes={"btn btn-c-primary w-fit"} />
+           { isIndividual ? <Submit_Button text={"Update"} classes={"btn bg-c-gradient1 text-white border-0 py-2 px-4 rounded w-fit"} /> :
+            <Submit_Button text={"Update"} classes={"btn btn-c-primary w-fit"} />}
             </div>
           </form>
         </div>
@@ -262,7 +269,8 @@ const Profile = ({ title }) => {
                 <FieldError field={"confirmPassword"} formik={formik_changePassword} />
               </div>
 
-              <Submit_Button text={"Update Password"} classes={"btn btn-c-primary w-fit"} />
+             {isIndividual ? <Submit_Button text={"Update Password"} classes={"btn bg-c-gradient1 text-white border-0 py-2 px-4 rounded w-fit"} /> :
+             <Submit_Button text={"Update Password"} classes={"btn btn-c-primary w-fit"} />}
             </form>
             <div>
               {/* <button onClick={notify}>Notify!</button> */}

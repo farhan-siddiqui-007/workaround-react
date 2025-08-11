@@ -6,6 +6,7 @@ import { ProtectedRoute, RedirectRoute } from "./routes/manageRoutes";
 import Cookies from "js-cookie";
 import Layout from "./components/dashboard/Layout";
 import Plans from "./components/auth/Plans";
+import IndivisualPlans from "./components/auth/PlansInvdivisual";
 import Profile from "./components/dashboard/components/profile/Profile";
 import "animate.css";
 import { organizationRoute } from "./routes/organization-route";
@@ -16,6 +17,10 @@ import AddFirstGroup from "./components/dashboard/components/group/AddFirstGroup
 import { roles_PermissionsRoutes } from "./routes/roles_permissions";
 import Unauthorized from "./components/dashboard/Unauthorized";
 import { archiveRoutes } from "./routes/archive-routes";
+import IndividualLayout from "./components/dashboard/IndividualLayout";
+import IndividualDashboard from "./components/dashboard/IndividualDashboard";
+import { individualRoutes } from "./routes/individualRoutes";
+import MemberDetailIndividual from "./components/dashboard/components/members/MemberDetailIndividual";
 
 const App = () => {
   const user = Cookies.get("user") ? JSON.parse(Cookies.get("user")) : "";
@@ -28,7 +33,8 @@ const App = () => {
     organization,
     token,
   };
-
+const isIndividual = Boolean(user?.is_individual)
+const isAdmin = Boolean(user?.is_admin)
   const [permissions, setPermissions] = useState();
 
   // Function to manually update permissions when login is successful
@@ -54,13 +60,13 @@ const App = () => {
               // </ProtectedRoute>
             }
           />
-
-          <Route path="/" element={<Layout />}>
+{/* inner routes----------------------------------------- start */}
+        {isIndividual?  <Route path="/" element={ <IndividualLayout /> } >
             <Route
               path="/"
               element={
                 <ProtectedRoute>
-                  <Dashboard title="Dashboard" />
+   {  isAdmin ?    <IndividualDashboard title="Dashboard" />:<MemberDetailIndividual title="Dashboard" /> }
                 </ProtectedRoute>
               }
             />
@@ -68,12 +74,50 @@ const App = () => {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <Dashboard title="Dashboard" />
+  {  isAdmin ?    <IndividualDashboard title="Dashboard" />:<MemberDetailIndividual title="Dashboard" /> }
                 </ProtectedRoute>
               }
             />
 
-            {organizationRoute(Route, permissions)}
+          
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile title="Profile" />
+                </ProtectedRoute>
+              }
+            />
+            {isAdmin&& individualRoutes(Route, permissions)}
+            {/* <Route
+            path="/IndivisualPlans"
+            element={
+              // <ProtectedRoute>
+                <IndivisualPlans auth={auth} token={token} title="Plans" />
+              // </ProtectedRoute>
+            }
+          /> */}
+          </Route>
+          :
+            <Route path="/" element={ <Layout />} >
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+               <Dashboard title="Dashboard" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+       <Dashboard title="Dashboard" />
+                </ProtectedRoute>
+              }
+            />
+
+            { organizationRoute(Route, permissions)}
             {groupRoute(Route, permissions)}
             {memberRoutes(Route, permissions)}
             {archiveRoutes(Route, permissions)}
@@ -86,7 +130,16 @@ const App = () => {
                 </ProtectedRoute>
               }
             />
-          </Route>
+          </Route>}
+{/* inner routes-----------------------------------------end */}   
+          <Route
+            path="/IndivisualPlans"
+            element={
+              <ProtectedRoute>
+                <IndivisualPlans auth={auth} token={token} title="Plans" />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/plans"
             element={

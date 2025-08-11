@@ -47,10 +47,12 @@ const Login = ({ setPermissions }) => {
           }
         );
         if (response.data.success) {
+          let isIndividual = Boolean(response?.data?.success?.user?.is_individual)
           // Cookies.set("auth", JSON.stringify(response.data.success));
           Cookies.set("user", JSON.stringify(response.data.success.user));
           Cookies.set("token", response.data.success.token);
           Cookies.set("organization", JSON.stringify(response.data.success.organization));
+          response?.data?.success?.subscription&&Cookies.set("subscription", JSON.stringify(response?.data?.success?.subscription||{}));
 
           await getPermissions(response.data.success.token, response.data.success.permissions, setPermissions);
           // Request Notification Permission and Get FCM Token

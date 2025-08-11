@@ -769,3 +769,43 @@ a:hover {
     opacity: 0.8;
   }
 }
+
+/* NavLink styling for IndividualSidebar */
+.sidebar-individual .list-unstyled li a,
+.sidebar-individual .list-unstyled li a:link,
+.sidebar-individual .list-unstyled li a:visited {
+  /* transition: all 0.3s ease !important; */
+  margin-bottom: 8px !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  background-color: black !important;
+  background: black !important;
+  border-radius: 50px !important;
+  padding: 1.2rem !important;
+  color: white !important;
+  text-decoration: none !important;
+  display: block !important;
+  text-align: left !important;
+  width: 85% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.sidebar-individual .list-unstyled li a:hover,
+.sidebar-individual .list-unstyled li a.active,
+.sidebar-individual .list-unstyled li a:focus {
+  background: rgb(249, 176, 22) !important;
+  background: var(--gradient) !important;
+
+  border-radius: 50px !important;
+  padding:1.2rem 1.2rem !important;
+  /* transform: translateX(5px) !important; */
+  font-weight: 500 !important;
+  color: rgb(0, 0, 0) !important;
+  text-align: left !important;
+  width: 85% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+

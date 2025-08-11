@@ -52,7 +52,7 @@ const Plans = ({ auth, token, register }) => {
       }
     });
   };
-
+// console.log("user---------",auth?.user)
   const calculateTotalPrice = () => {
     // const total = selectedAddons.reduce((acc, addon) => acc + addon.amount + selectedPlan.amount, selectedPlan.amount);
     const addonsTotal = selectedAddons.reduce((acc, addon) => acc + addon.amount, 0);
@@ -168,7 +168,7 @@ const Plans = ({ auth, token, register }) => {
       </form>
     );
   };
-
+console.log("orgainzation registera----------------------")
   const initials = { name: auth?.user?.name, email: auth?.user?.email, message: "" };
   const cFormik = useFormik({
     initialValues: initials,
